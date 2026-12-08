@@ -33,9 +33,9 @@ void bind_socket(void)
 
 	memset(&serverAddress, 0, sizeof(serverAddress));
 	serverAddress.sin_family = AF_INET;
-	serverAddress.sin_port = htons(NetworkData::getInstance()->getPort());
+	serverAddress.sin_port = htons(NETWORK->getPort());
 	serverAddress.sin_addr.s_addr = INADDR_ANY;
-	if (bind(NetworkData::getInstance()->getListenfd(), (struct sockaddr *)&serverAddress, sizeof(serverAddress)) == -1)
+	if (bind(NETWORK->getListenfd(), (struct sockaddr *)&serverAddress, sizeof(serverAddress)) == -1)
 		throw NetworkData::BindFailed();
 }
 
@@ -45,15 +45,15 @@ void epoll_setup(void)
 	struct epoll_event	ev;
 	int					epfd;
 	//set listen backlog
-	if (listen(NetworkData::getInstance()->getListenfd(), MAX_EVENTS) == -1)
+	if (listen(NETWORK->getListenfd(), MAX_EVENTS) == -1)
 		throw NetworkData::ListenFailed();
 	//init epollfd struct
 	epfd = epoll_create1(EPOLL_CLOEXEC);//creer l'instance epoll(), retourne le fd de l'instance
 	if (epfd == -1)
 		throw NetworkData::EpollFailed();
-	NetworkData::getInstance()->setEpollfd(epfd);
+	NETWORK->setEpollfd(epfd);
 	ev.events = EPOLLIN;
-	ev.data.fd = NetworkData::getInstance()->getListenfd();
-	if (epoll_ctl(epfd, EPOLL_CTL_ADD, NetworkData::getInstance()->getListenfd(), &ev) == -1)//ajoute, modifie ou retire un fd
+	ev.data.fd = NETWORK->getListenfd();
+	if (epoll_ctl(epfd, EPOLL_CTL_ADD, NETWORK->getListenfd(), &ev) == -1)//ajoute, modifie ou retire un fd
 		throw NetworkData::EpollCTLFailed();
 }

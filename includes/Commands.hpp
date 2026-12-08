@@ -6,7 +6,7 @@
 /*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/31 19:58:42 by ldepenne          #+#    #+#             */
-/*   Updated: 2026/11/24 15:27:00 by nredouan         ###   ########.fr       */
+/*   Updated: 2026/12/07 18:26:14 by nredouan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@ class Commands
 		static void	Pass(Client &client, const std::string& passwrd);
 		static void	Nick(Client &client, const std::string& nickname);
 		static void	User(Client &client, const std::string& username, const std::string& realname);
+		static void Join(Client &client, const std::string& channelName, const std::string& password);
 };
 
 void	ft_send(const int& fd, const std::string& msg);

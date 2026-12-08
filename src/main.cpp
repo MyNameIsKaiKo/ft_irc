@@ -6,7 +6,7 @@
 /*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/11/24 18:21:11 by nredouan         ###   ########.fr       */
+/*   Updated: 2026/11/25 13:41:30 by nredouan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,10 +17,10 @@
 
 int	serv_loop(int port, std::string password)
 {
-	NetworkData::getInstance()->setPort(port);
-	NetworkData::getInstance()->setPassword(password);
+	NETWORK->setPort(port);
+	NETWORK->setPassword(password);
 
-	try { NetworkData::getInstance()->init(); }
+	try { NETWORK->init(); }
 	catch(const std::exception& e)
 	{
 		std::cout << e.what() << std::endl;
@@ -31,7 +31,7 @@ int	serv_loop(int port, std::string password)
 	
 	while (1)
 	{
-		int n = epoll_wait(NetworkData::getInstance()->getEpollfd(), events, MAX_EVENTS, -1); //attends que les fds soient prets
+		int n = epoll_wait(NETWORK->getEpollfd(), events, MAX_EVENTS, -1); //attends que les fds soient prets
 		if (n == -1) {
 			if (errno == EINTR) continue ;
 			perror("epoll_wait()");
@@ -41,10 +41,10 @@ int	serv_loop(int port, std::string password)
 			int fd = events[i].data.fd;
 			uint32_t evs = events[i].events;
 
-			if (fd == NetworkData::getInstance()->getListenfd()) {
+			if (fd == NETWORK->getListenfd()) {
 				// Nouvelle(s) connexion(s)
 				for (;;) {
-					int client_fd = accept(NetworkData::getInstance()->getListenfd(), NULL, NULL);
+					int client_fd = accept(NETWORK->getListenfd(), NULL, NULL);
 					if (client_fd == -1) {
 						if (errno == EINTR || errno == ECONNABORTED)
 							continue ;
@@ -57,7 +57,7 @@ int	serv_loop(int port, std::string password)
 					struct epoll_event cev = {};
 					cev.events = EPOLLIN | EPOLLRDHUP;
 					cev.data.fd = client_fd;
-					if (epoll_ctl(NetworkData::getInstance()->getEpollfd(), EPOLL_CTL_ADD, client_fd, &cev) == -1)
+					if (epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_ADD, client_fd, &cev) == -1)
 					{
 						perror("epoll_ctl: ");
 						close (client_fd);
@@ -66,7 +66,7 @@ int	serv_loop(int port, std::string password)
 			}
 			else if (evs & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
 				// Déconnexion ou erreur
-				epoll_ctl(NetworkData::getInstance()->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
+				epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
 				close(fd);
 			}
 			else if (evs & EPOLLIN) {
@@ -75,7 +75,7 @@ int	serv_loop(int port, std::string password)
 				if (r > 0) {
 					parseBuffer(buf);
 				} else if (r == 0 || (r == -1 && errno != EAGAIN)) {
-					epoll_ctl(NetworkData::getInstance()->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
+					epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
 					close(fd);
 				}
 			}

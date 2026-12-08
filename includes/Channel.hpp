@@ -4,28 +4,61 @@
 #include <map>
 #include <vector>
 #include <algorithm>
+#include <limits.h>
 #include "Client.hpp"
+#include "NetworkData.hpp"
 
 class Channel
 {
 	private:
 		unsigned int			_connexions;//nbr of users actually connected
-		unsigned int			_size;//max size of a channel
+		unsigned int			_size;//max size of a channel (+l)
+		bool					_inviteStatus;//if the channel is on invite only mode (+i)
+		bool					_isTopic;//true if there is a topic set, false by default
+		bool					_topicStatus;//if the topic is restricted to operators or not (+t)
+		bool					_passwordStatus;//if the channel is restricted by a password (+k)
 		std::string 			_name;
-		std::map<int, Client>	_members;
-		std::map<int, Client>	_operators;
+		std::string				_topic;//name of the topic
+		std::string				_password;//password of the channel (+k)
+		std::map<int, Client&>	_members;
+		std::map<int, Client&>	_operators;
+		std::vector<Client&>	_invitList;
 	public:
 		Channel();
-		Channel(std::string name, Client &operators);
+		Channel(const std::string& name, Client &operators);
 		~Channel();
 
-		void addMember(const Client& members);
-		void addOperator(const Client& oprators);
+		class UserNotInChannel: public std::exception {public: const char* what() const throw();};
+
+		void addMember(Client& members);
+		void addOperator(Client& operators);
 		void removeMember(const int fd);
 		void removeOperator(const int fd);
 
-		const std::string getName(void);
+		std::map<int, Client&>& getMembers();
+		std::map<int, Client&>& getOperators();
+		std::string& getName(void);
+		std::string& getTopic(void);
+		std::string& getPassword(void);
+		unsigned int getConnexions(void) const;
+		unsigned int getSize(void) const;
+		bool getInviteStatus(void) const;
+		bool getIsTopic(void) const;
+		bool getTopicStatus(void) const;
+		bool getPasswordStatus(void) const;
 
+		void setSize(const int size);
+		void setTopic(std::string& newTopic);
+		void setPassword(std::string& newPass);
+		void changeInviteStatus();
+		void changeTopicStatus();
+		void changePasswordStatus();
 
-		void printop(void);
+		bool checkList(const Client& client);//check if a client is on the invitList (on invite only mode)
+		void addInvite(Client& invited);//add a client to the invite list
+		void removeInvite(const Client& invited);//remove a client from the invite list(when this client join the channel)
+
+		void printop(void);//for debug, remove later
 };
+
+void	ft_send(const int& fd, const std::string& msg);

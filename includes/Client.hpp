@@ -6,7 +6,7 @@
 /*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/31 20:13:17 by ldepenne          #+#    #+#             */
-/*   Updated: 2026/11/24 17:43:59 by nredouan         ###   ########.fr       */
+/*   Updated: 2026/12/07 20:23:56 by nredouan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,21 +22,24 @@ class	Client {
 		~Client();
 
 		//getFunc
-		int			getFd() const;
-		std::string	getRealname() const;
-		std::string	getUsername() const;
-		std::string	getNickname() const;
-		std::string	getCmd() const;
-		bool		getStatePasswrd() const;
-		bool		getIsRegister() const;
+		int				getFd() const;
+		std::string&	getRealname();
+		std::string&	getUsername();
+		std::string&	getNickname();
+		std::string&	getCmd();
+		bool			getStatePasswrd() const;
+		bool			getIsRegister() const;
 
 		//setFunc
-		void		setRealname(std::string newNick);
-		void		setUsername(std::string newNick);
-		void		setNickname(std::string newNick);
-		void		setCmd(std::string cmd);
+		void		setRealname(std::string& newNick);
+		void		setUsername(std::string& newNick);
+		void		setNickname(std::string& newNick);
+		void		setCmd(std::string& cmd);
 		void		setStatePasswrd(bool val);
 		void		setIsRegister(bool val);
+
+		bool		operator==(const Client& other) const;
+		bool		operator!=(const Client& other) const;
 
 	private:
 		int			_fd;
