@@ -11,9 +11,12 @@
 #include <errno.h>
 #include <cstdio>
 #include <map>
+#include <algorithm>
 #include "Channel.hpp"
 
 #define MAX_EVENTS 32
+#define	NETWORK NetworkData::getInstance()
+
 
 class NetworkData
 {
@@ -24,8 +27,8 @@ class NetworkData
 		int								_epfd;
 		struct epoll_event				_ev;
 		static NetworkData				*_myself;
-		std::map<int, Client>			_clients;
-		std::map<std::string, Channel>	_channels;
+		std::map<int, Client&>			_clients;
+		std::map<std::string, Channel&>	_channels;
 		NetworkData();
 		~NetworkData();
 	public:
@@ -43,13 +46,14 @@ class NetworkData
 		void init();
 
 		int getPort();
-		std::string getPassword();
+		std::string& getPassword();
 		int getListenfd();
 		int getEpollfd();
-		std::map<int, Client> getClients();
-		std::map<std::string, Channel> getChannels();
+		std::map<int, Client&>& getClients();
+		std::map<std::string, Channel&>& getChannels();
+		Channel& getChannel(const std::string channel) const;
 
-		void addClient(const Client& client);
+		void addClient(Client& client);
 		void addChannel(Channel& channel);
 		void setPort(const int port);
 		void setPassword(const std::string password);

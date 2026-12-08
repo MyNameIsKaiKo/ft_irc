@@ -39,21 +39,25 @@ const char* NetworkData::EpollFailed::what(void) const throw() { return ("epoll(
 const char* NetworkData::EpollCTLFailed::what(void) const throw() { return ("epoll_ctl: event EPOLL_CTL_ADD failed"); }
 
 int NetworkData::getPort(void) { return(_port); }
-std::string NetworkData::getPassword(void) { return(_password); }
+std::string& NetworkData::getPassword(void) { return(_password); }
 int NetworkData::getListenfd(void) { return(_listen_fd); }
 int NetworkData::getEpollfd(void) { return(_epfd); }
-std::map<int, Client> NetworkData::getClients() { return (_clients); }
-std::map<std::string, Channel> NetworkData::getChannels() { return (_channels); }
+std::map<int, Client&>& NetworkData::getClients() { return (_clients); }
+std::map<std::string, Channel&>& NetworkData::getChannels() { return (_channels); }
+
+Channel& NetworkData::getChannel(const std::string channel) const {
+	return (_channels.find(channel)->second);
+}
 
 void NetworkData::setPort(const int port) { _port = port; }
 void NetworkData::setPassword(const std::string password) { _password = password; }
 void NetworkData::setListenfd(const int listen_fd) { _listen_fd = listen_fd; }
 void NetworkData::setEpollfd(const int epfd) { _epfd = epfd; }
 
-void NetworkData::addClient(const Client& client) {
-	_clients.insert(std::make_pair(client.getFd(), client));
+void NetworkData::addClient(Client& client) {
+	_clients.insert(std::make_pair<int, Client&>(client.getFd(), client));
 }
 
 void NetworkData::addChannel(Channel& channel) {
-	_channels.insert(std::make_pair(channel.getName(), channel));
+	_channels.insert(std::make_pair<std::string, Channel&>(channel.getName(), channel));
 }
