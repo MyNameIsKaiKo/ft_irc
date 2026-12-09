@@ -41,8 +41,8 @@ void Channel::removeOperator(const int fd) {
 	_connexions--;
 }
 
-bool Channel::checkList(const Client& client) {
-	for (std::vector<Client&>::iterator it = _invitList.begin(); it != _invitList.end(); it++)
+bool Channel::checkList(const Client* client) {
+	for (std::vector<Client*>::iterator it = _invitList.begin(); it != _invitList.end(); it++)
 	{
 		if (*it == client)
 			return true;
@@ -50,12 +50,12 @@ bool Channel::checkList(const Client& client) {
 	return false;
 }
 
-void Channel::addInvite(Client& invited) {
+void Channel::addInvite(Client* invited) {
 	_invitList.push_back(invited);
 }
 
-void Channel::removeInvite(const Client& invited) {
-	std::vector<Client&>::iterator it = _invitList.begin();
+void Channel::removeInvite(const Client* invited) {
+	std::vector<Client*>::iterator it = _invitList.begin();
 	while (it != _invitList.end())
 	{
 		if (*it == invited)
@@ -92,16 +92,16 @@ void Channel::changePasswordStatus() { _passwordStatus = !_passwordStatus; }
 //for debug, remove later
 void	Channel::printop(void) {
 	std::cout << "members size: [" << _members.size() << "]" << std::endl;
-	std::cout << "active members in Channel [" << getName() << "]" << std::endl; 
+	std::cout << "active members in Channel [" << getName() << "]" << std::endl;
 	for (std::map<int, Client&>::iterator it = _members.begin(); it != _members.end(); it++)
 		std::cout << it->second.getNickname() << "'s fd: " << it->second.getFd() << std::endl;
 	std::cout << std::endl << "operators size: [" << _operators.size() << "]" << std::endl;
-	std::cout << "active operators in Channel [" << getName() << "]" << std::endl; 
+	std::cout << "active operators in Channel [" << getName() << "]" << std::endl;
 	for (std::map<int, Client&>::iterator it = _operators.begin(); it != _operators.end(); it++)
 		std::cout << it->second.getNickname() << "'s fd: " << it->second.getFd() << std::endl;
 }
 
-/*	
+/*
 	@todo join
 	@todo send message to all users
 	@todo research for channel size (defini par nous ou taille standard?)

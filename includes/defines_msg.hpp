@@ -13,6 +13,7 @@
 #define ERR_BADCHANNELKEY(client, channel) std::string(":" + SERVNAME + " 475 " + client.getNickname() + " #" + channel.getName() + " :Cannot join channel (+k)\r\n")
 #define ERR_USERONCHANNEL(client, invited, channel) std::string(":" + SERVNAME + " 443 " + client.getNickname() + " " + invited.getNickname() + " #" + channel.getName() + " :is already on channel\r\n")
 #define ERR_NOSUCHNICK(client, nickname) std::string(":" + SERVNAME + " 401 " + client.getNickname() + " " + nickname + " :No such nick\r\n")
+#define ERR_NOSUCHCHANNEL(channel) std::string(":" + SERVNAME + " 403 " + "#" + channel.getName() + " :Channel not found\r\n")
 
 //other messages
 #define SETNICKNAME(client, lastNickname) std::string(":" + SERVNAME + " " + lastNickname + " changed his nickname to " + client.getNickname() + "\r\n")

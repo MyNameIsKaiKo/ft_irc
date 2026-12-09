@@ -5,8 +5,8 @@ static void joinChannel(Client& client, Channel& channel)
 {
 	std::string list;
 
-	if (channel.getInviteStatus() && channel.checkList(client))
-		channel.removeInvite(client);
+	if (channel.getInviteStatus() && channel.checkList(&client))
+		channel.removeInvite(&client);
 	for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
 		ft_send(it->second.getFd(), JOINMSG(client, channel));
 	for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
@@ -43,7 +43,7 @@ void	Commands::Join(Client &client, const std::string& channelName, const std::s
 	}
 	else if (it->second.getSize() == it->second.getConnexions())
 		ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
-	else if (it->second.getInviteStatus() && !it->second.checkList(client))
+	else if (it->second.getInviteStatus() && !it->second.checkList(&client))
 		ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
 	else if (it->second.getPasswordStatus() && it->second.getPassword() != password)
 		ft_send(client.getFd(), ERR_BADCHANNELKEY(client, it->second));
