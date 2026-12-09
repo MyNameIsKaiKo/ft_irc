@@ -8,7 +8,7 @@
 	si ça depasse on decoupe sans rien dire le username
 	la taille min est de 1 donc pas de vide mettre ERR_NEEDMOREPARAMS (461) trop court ou pas la
 */
-void	Commands::User(Client &client, const std::string& username, const std::string& realname) // si username diff de nickname non non non
+void	Commands::User(Client &client, const std::string username, const std::string realname) // si username diff de nickname non non non
 {
 	if (!client.getStatePasswrd())
 	{

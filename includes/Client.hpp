@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Client.hpp                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/31 20:13:17 by ldepenne          #+#    #+#             */
-/*   Updated: 2026/12/07 20:23:56 by nredouan         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #ifndef CLIENT_HPP
 # define CLIENT_HPP
 
@@ -20,21 +8,23 @@ class	Client {
 	public:
 		Client(int fd);
 		~Client();
+		void	appendBuffer(const std::string& data);
 
 		//getFunc
 		int				getFd() const;
-		std::string&	getRealname();
-		std::string&	getUsername();
-		std::string&	getNickname();
-		std::string&	getCmd();
+		std::string		getRealname() const;
+		std::string		getUsername() const;
+		std::string		getNickname() const;
+		std::string		getCmd() const;
+		std::string&	getBuffer();
 		bool			getStatePasswrd() const;
 		bool			getIsRegister() const;
 
 		//setFunc
-		void		setRealname(std::string& newNick);
-		void		setUsername(std::string& newNick);
-		void		setNickname(std::string& newNick);
-		void		setCmd(std::string& cmd);
+		void		setRealname(const std::string newNick);
+		void		setUsername(const std::string newNick);
+		void		setNickname(const std::string newNick);
+		void		setCmd(const std::string cmd);
 		void		setStatePasswrd(bool val);
 		void		setIsRegister(bool val);
 
@@ -47,6 +37,7 @@ class	Client {
 		std::string	_username;
 		std::string	_nickname; //doit etre unique + voir regle
 		std::string	_linecmd;
+		std::string	_recvBuffer;
 		bool		_password;
 		bool		_isRegister;
 };

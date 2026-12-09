@@ -24,7 +24,7 @@ void joinChannel(Client& client, Channel& channel)
 	std::cout << RPL_ENDOFNAMES(client, channel);//ft_send(client.getFd(), RPL_ENDOFNAMES(client, channel));
 }
 
-void	Commands::Join(Client &client, const std::string& channelName, const std::string& password) {
+void	Commands::Join(Client &client, const std::string channelName, const std::string password) {
 	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().find(channelName);
 	if (it == NETWORK->getChannels().end())
 	{
@@ -33,9 +33,9 @@ void	Commands::Join(Client &client, const std::string& channelName, const std::s
 		joinChannel(client, newChannel);
 	}
 	else if (it->second.getSize() == it->second.getConnexions())
-		std::cout << ERR_CHANNELISFULL(client, it->second);//ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
+		ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
 	else if (it->second.getInviteStatus() && !it->second.checkList(&client))
-		std::cout << ERR_INVITEONLYCHAN(client, it->second);//ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
+		ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
 	else if (it->second.getPasswordStatus() && it->second.getPassword() != password)
 		std::cout << ERR_BADCHANNELKEY(client, it->second);//ft_send(client.getFd(), ERR_BADCHANNELKEY(client, it->second));
 	else

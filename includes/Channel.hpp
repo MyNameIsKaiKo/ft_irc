@@ -8,7 +8,7 @@
 #include "Client.hpp"
 #include "Commands.hpp"
 
-class NetworkData;
+class	NetworkData;
 
 class Channel
 {

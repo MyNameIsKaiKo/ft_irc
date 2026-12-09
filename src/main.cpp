@@ -3,22 +3,25 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
+/*   By: ldepenne <ldepenne@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/11/25 13:41:30 by nredouan         ###   ########.fr       */
+/*   Updated: 2026/12/09 16:27:42 by ldepenne         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <iostream>
 #include <string>
 #include <cstdlib>
-#include "Header.hpp"
+#include <utility>
+#include "../includes/Header.hpp"
 
 int	serv_loop(int port, std::string password)
 {
 	NETWORK->setPort(port);
 	NETWORK->setPassword(password);
+	std::vector<Message> msgs;
+	std::map<int, Client&>::iterator it;
 
 	try { NETWORK->init(); }
 	catch(const std::exception& e)
@@ -28,7 +31,7 @@ int	serv_loop(int port, std::string password)
 	}
 
 	struct epoll_event events[MAX_EVENTS];
-	
+
 	while (1)
 	{
 		int n = epoll_wait(NETWORK->getEpollfd(), events, MAX_EVENTS, -1); //attends que les fds soient prets
@@ -62,6 +65,11 @@ int	serv_loop(int port, std::string password)
 						perror("epoll_ctl: ");
 						close (client_fd);
 					}
+					else
+					{
+						Client	client(client_fd);
+						NETWORK->getClients().insert(std::make_pair<int, Client&>(client_fd, client));
+					}
 				}
 			}
 			else if (evs & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
@@ -72,10 +80,20 @@ int	serv_loop(int port, std::string password)
 			else if (evs & EPOLLIN) {
 				char buf[1024];
 				ssize_t r = recv(fd, buf, sizeof(buf), 0);
-				if (r > 0) {
-					parseBuffer(buf);
+				if (r > 0)
+				{
+					it = NETWORK->getClients().find(fd);
+					if (it != NETWORK->getClients().end())
+					{
+						std::string s = std::string(buf, r);
+						it->second.appendBuffer(s);
+						msgs = parseBuffer(fd, it->second.getBuffer());
+						for (size_t j = 0; j < msgs.size(); j++)
+							dispatchCommand(msgs[j], it->second);
+					}
 				} else if (r == 0 || (r == -1 && errno != EAGAIN)) {
 					epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
+					NETWORK->getClients().erase(fd);
 					close(fd);
 				}
 			}
