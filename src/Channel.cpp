@@ -1,10 +1,12 @@
 #include "Channel.hpp"
 
+
 Channel::Channel(): _connexions(0), _size(INT_MAX), _inviteStatus(false), _isTopic(false), _topicStatus(false), _passwordStatus(false), _name("default"), _topic(""), _password("") {
 }
 
 Channel::Channel(const std::string& name, Client &operators): _size(INT_MAX), _inviteStatus(false), _isTopic(false), _topicStatus(false), _passwordStatus(false), _name(name), _topic(""), _password("") {
 	_operators.insert(std::make_pair<int, Client&>(operators.getFd(), operators));
+	joinChannel(operators, *this);
 	_connexions = 1;
 }
 
@@ -41,8 +43,16 @@ void Channel::removeOperator(const int fd) {
 	_connexions--;
 }
 
-bool Channel::checkList(const Client& client) {
-	for (std::vector<Client&>::iterator it = _invitList.begin(); it != _invitList.end(); it++)
+bool Channel::isOnChannel(Client& client) {
+	std::map<int, Client&>::iterator it = getMembers().find(client.getFd());
+	if (it == getMembers().end())
+		return false;
+	return true;
+}
+
+
+bool Channel::checkList(const Client* client) {
+	for (std::vector<Client*>::iterator it = _invitList.begin(); it != _invitList.end(); it++)
 	{
 		if (*it == client)
 			return true;
@@ -50,12 +60,12 @@ bool Channel::checkList(const Client& client) {
 	return false;
 }
 
-void Channel::addInvite(Client& invited) {
+void Channel::addInvite(Client* invited) {
 	_invitList.push_back(invited);
 }
 
-void Channel::removeInvite(const Client& invited) {
-	std::vector<Client&>::iterator it = _invitList.begin();
+void Channel::removeInvite(const Client* invited) {
+	std::vector<Client*>::iterator it = _invitList.begin();
 	while (it != _invitList.end())
 	{
 		if (*it == invited)
@@ -79,13 +89,10 @@ std::string& Channel::getPassword(void) { return _password; }
 
 void Channel::setSize(const int size) { _size = size; }
 void Channel::setPassword(std::string& newPass) { _password = newPass; }
-void Channel::setTopic(std::string& newTopic) {
-	if (!_isTopic)
-		_isTopic = true;
-	_topic = newTopic;
-}
+void Channel::setTopic(std::string& newTopic) {	_topic = newTopic; }
 
 void Channel::changeInviteStatus() { _inviteStatus = !_inviteStatus; }
+void Channel::changeIsTopic() { _isTopic = !_isTopic; }
 void Channel::changeTopicStatus() { _topicStatus = !_topicStatus; }
 void Channel::changePasswordStatus() { _passwordStatus = !_passwordStatus; }
 

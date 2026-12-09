@@ -39,6 +39,8 @@ class NetworkData
 		class ListenFailed: public std::exception {public: const char* what() const throw();};
 		class EpollFailed: public std::exception {public: const char* what() const throw();};
 		class EpollCTLFailed: public std::exception {public: const char* what() const throw();};
+		class ChannelNotFound: public std::exception {public: const char* what() const throw();};
+		class ClientNotFound: public std::exception {public: const char* what() const throw();};
 
 		static NetworkData* getInstance();
 		void destroyInstance();
@@ -52,6 +54,7 @@ class NetworkData
 		std::map<int, Client&>& getClients();
 		std::map<std::string, Channel&>& getChannels();
 		Channel& getChannel(const std::string channel) const;
+		Client& getClient(const std::string nickname) const;
 
 		void addClient(Client& client);
 		void addChannel(Channel& channel);

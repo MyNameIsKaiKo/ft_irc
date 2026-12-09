@@ -1,35 +1,27 @@
 #include "../../includes/Commands.hpp"
 #include "../../includes/NetworkData.hpp"
 
-static void joinChannel(Client& client, Channel& channel)
+void joinChannel(Client& client, Channel& channel)
 {
 	std::string list;
 
-	if (channel.getInviteStatus() && channel.checkList(client))
-		channel.removeInvite(client);
+	if (channel.getInviteStatus() && channel.checkList(&client))
+		channel.removeInvite(&client);
 	for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
-		ft_send(it->second.getFd(), JOINMSG(client, channel));
+		std::cout << JOINMSG(client, channel);//ft_send(it->second.getFd(), JOINMSG(client, channel));
 	for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
-		ft_send(it->second.getFd(), JOINMSG(client, channel));
+		std::cout << JOINMSG(client, channel);//ft_send(it->second.getFd(), JOINMSG(client, channel));
 	if (channel.getIsTopic())
-		ft_send(client.getFd(), RPL_TOPIC(client, channel));
+		std::cout << RPL_TOPIC(client, channel);//ft_send(client.getFd(), RPL_TOPIC(client, channel));
 	else
-		ft_send(client.getFd(), RPL_NOTOPIC(client, channel));
+		std::cout << RPL_NOTOPIC(client, channel);//ft_send(client.getFd(), RPL_NOTOPIC(client, channel));
 	for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
-	{
-		if (it == channel.getOperators().begin())
-			list += "@" + it->second.getNickname();
-		else
-			list += " @" + it->second.getNickname();
-	}
+		list += ((it == channel.getOperators().begin()) ? ("@" + it->second.getNickname()) : (" @" + it->second.getNickname()));
 	for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
-	{
-		if (it == channel.getOperators().begin())
-			list += it->second.getNickname();
-		else
-			list += " " + it->second.getNickname();
-	}
-	ft_send(client.getFd(), RPL_NAMREPLY(client, channel) + list);
+		list += ((it == channel.getOperators().begin()) ? it->second.getNickname() : (" " + it->second.getNickname()));
+	list += "\r\n";
+	std::cout << RPL_NAMREPLY(client, channel) + list;//ft_send(client.getFd(), RPL_NAMREPLY(client, channel) + list);
+	std::cout << RPL_ENDOFNAMES(client, channel);//ft_send(client.getFd(), RPL_ENDOFNAMES(client, channel));
 }
 
 void	Commands::Join(Client &client, const std::string& channelName, const std::string& password) {
@@ -37,16 +29,15 @@ void	Commands::Join(Client &client, const std::string& channelName, const std::s
 	if (it == NETWORK->getChannels().end())
 	{
 		Channel newChannel(channelName, client);
-		std::cout << "Channel info: " << newChannel.getName() << std::endl << newChannel.getConnexions() << std::endl;
 		NETWORK->addChannel(newChannel);
 		joinChannel(client, newChannel);
 	}
 	else if (it->second.getSize() == it->second.getConnexions())
-		ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
-	else if (it->second.getInviteStatus() && !it->second.checkList(client))
-		ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
+		std::cout << ERR_CHANNELISFULL(client, it->second);//ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
+	else if (it->second.getInviteStatus() && !it->second.checkList(&client))
+		std::cout << ERR_INVITEONLYCHAN(client, it->second);//ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
 	else if (it->second.getPasswordStatus() && it->second.getPassword() != password)
-		ft_send(client.getFd(), ERR_BADCHANNELKEY(client, it->second));
+		std::cout << ERR_BADCHANNELKEY(client, it->second);//ft_send(client.getFd(), ERR_BADCHANNELKEY(client, it->second));
 	else
 	{
 		it->second.addMember(client);
@@ -101,15 +92,22 @@ void	Commands::Join(Client &client, const std::string& channelName, const std::s
 // 	NETWORK->addClient(client2);
 // 	NETWORK->addClient(client3);
 // 	Channel *test = new Channel("test", client);
-// 	test->setSize(2);
+// 	// test->setSize(2);
+// 	// test->changeInviteStatus();
+// 	// test->changePasswordStatus();
+// 	// std::string pass = "pass";
+// 	// test->setPassword(pass);
+// 	// test->changeIsTopic();
+// 	// std::string topic = "this is the best topic ever";
+// 	// test->setTopic(topic);
 // 	NETWORK->addChannel(*test);
 
 // 	std::cout << "connexions: " << test->getConnexions() << std::endl;
 // 	std::cout << "-----------------------------------" << std::endl;
-// 	Commands::Join(client2, "test", "");
+// 	Commands::Join(client2, "test", "pass");
 // 	std::cout << "connexions: " << test->getConnexions() << std::endl;
 // 	std::cout << "-----------------------------------" << std::endl;
-// 	Commands::Join(client3, "test", "");
+// 	Commands::Join(client3, "test", "invalid");
 // 	std::cout << "connexions: " << test->getConnexions() << std::endl;
 // 	std::cout << "-----------------------------------" << std::endl;
 

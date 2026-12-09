@@ -13,6 +13,8 @@
 #define ERR_BADCHANNELKEY(client, channel) std::string(":" + SERVNAME + " 475 " + client.getNickname() + " #" + channel.getName() + " :Cannot join channel (+k)\r\n")
 #define ERR_USERONCHANNEL(client, invited, channel) std::string(":" + SERVNAME + " 443 " + client.getNickname() + " " + invited.getNickname() + " #" + channel.getName() + " :is already on channel\r\n")
 #define ERR_NOSUCHNICK(client, nickname) std::string(":" + SERVNAME + " 401 " + client.getNickname() + " " + nickname + " :No such nick\r\n")
+#define ERR_NOSUCHCHANNEL(client, channel) std::string(":" + SERVNAME + " 403 " + client.getNickname() + " " + channel + " :No such channel\r\n")
+#define ERR_NOTONCHANNEL(client, channel) std::string(":" + SERVNAME + " 442 " + client.getNickname() + " " + channel.getName() + " :You're not on that channel\r\n")
 
 //other messages
 #define SETNICKNAME(client, lastNickname) std::string(":" + SERVNAME + " " + lastNickname + " changed his nickname to " + client.getNickname() + "\r\n")
@@ -24,7 +26,7 @@
 #define JOINMSG(client, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " JOIN #" + channel.getName() + "\r\n")
 #define RPL_TOPIC(client, channel) std::string(":" + SERVNAME + " 332 " + client.getNickname() + " #" + channel.getName() + " :" + channel.getTopic() + "\r\n")
 #define RPL_NOTOPIC(client, channel) std::string(":" + SERVNAME + " 331 " + client.getNickname() + " #" + channel.getName() + " :No topic is set\r\n")
-#define RPL_NAMREPLY(client, channel) std::string(":" + SERVNAME + " 353 " + client.getNickname() + " = #" + channel.getName() + " ")
-#define RPL_ENDOFNAMES(client, channel) std::string(":" SERVNAME + " 366 " + client.getNickname() + " #" + channel.getName() " ::End of /NAMES list\r\n")
-
+#define RPL_NAMREPLY(client, channel) std::string(":" + SERVNAME + " 353 " + client.getNickname() + " = #" + channel.getName() + " :")
+#define RPL_ENDOFNAMES(client, channel) std::string(":" + SERVNAME + " 366 " + client.getNickname() + " #" + channel.getName() + " :End of /NAMES list\r\n")
 #define RPL_INVITING(client, invited, channel) std::string(":" + SERVNAME + " 341 " + client.getNickname() + " " + invited.getNickname() + " #" + channel.getName() + "\r\n")
+

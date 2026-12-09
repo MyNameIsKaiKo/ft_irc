@@ -37,6 +37,8 @@ const char* NetworkData::BindFailed::what(void) const throw() { return ("bind() 
 const char* NetworkData::ListenFailed::what(void) const throw() { return ("listen() failed"); }
 const char* NetworkData::EpollFailed::what(void) const throw() { return ("epoll() failed"); }
 const char* NetworkData::EpollCTLFailed::what(void) const throw() { return ("epoll_ctl: event EPOLL_CTL_ADD failed"); }
+const char* NetworkData::ChannelNotFound::what(void) const throw() { return ("Channel not found"); }
+const char* NetworkData::ClientNotFound::what(void) const throw() { return ("Client not found"); }
 
 int NetworkData::getPort(void) { return(_port); }
 std::string& NetworkData::getPassword(void) { return(_password); }
@@ -46,7 +48,19 @@ std::map<int, Client&>& NetworkData::getClients() { return (_clients); }
 std::map<std::string, Channel&>& NetworkData::getChannels() { return (_channels); }
 
 Channel& NetworkData::getChannel(const std::string channel) const {
-	return (_channels.find(channel)->second);
+	std::map<std::string, Channel&>::const_iterator it = _channels.find(channel);
+	if (it != _channels.end())
+		return (it->second);
+	throw NetworkData::ChannelNotFound();
+}
+
+Client& NetworkData::getClient(const std::string nickname) const {
+	for (std::map<int, Client&>::iterator it = NETWORK->getClients().begin(); it != NETWORK->getClients().end(); it++)
+	{
+		if (it->second.getNickname() == nickname)
+			return it->second;
+	}
+	throw NetworkData::ClientNotFound();
 }
 
 void NetworkData::setPort(const int port) { _port = port; }

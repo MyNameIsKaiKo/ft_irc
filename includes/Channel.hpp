@@ -6,7 +6,9 @@
 #include <algorithm>
 #include <limits.h>
 #include "Client.hpp"
-#include "NetworkData.hpp"
+#include "Commands.hpp"
+
+class NetworkData;
 
 class Channel
 {
@@ -22,7 +24,7 @@ class Channel
 		std::string				_password;//password of the channel (+k)
 		std::map<int, Client&>	_members;
 		std::map<int, Client&>	_operators;
-		std::vector<Client&>	_invitList;
+		std::vector<Client*>	_invitList;
 	public:
 		Channel();
 		Channel(const std::string& name, Client &operators);
@@ -51,14 +53,18 @@ class Channel
 		void setTopic(std::string& newTopic);
 		void setPassword(std::string& newPass);
 		void changeInviteStatus();
+		void changeIsTopic();
 		void changeTopicStatus();
 		void changePasswordStatus();
 
-		bool checkList(const Client& client);//check if a client is on the invitList (on invite only mode)
-		void addInvite(Client& invited);//add a client to the invite list
-		void removeInvite(const Client& invited);//remove a client from the invite list(when this client join the channel)
+		bool isOnChannel(Client& client);
+
+		bool checkList(const Client* client);//check if a client is on the invitList (on invite only mode +i)
+		void addInvite(Client* invited);//add a client to the invite list
+		void removeInvite(const Client* invited);//remove a client from the invite list(when this client join the channel)
 
 		void printop(void);//for debug, remove later
 };
 
+void joinChannel(Client& client, Channel& channel);
 void	ft_send(const int& fd, const std::string& msg);
