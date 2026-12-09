@@ -15,7 +15,7 @@ void	Commands::User(Client &client, const std::string username, const std::strin
 		ft_send(client.getFd(), ERR_NOTREGISTERED(client));
 		return;
 	}
-	if (client.getNickname() != "*" && client.getIsRegister())
+	if (client.getIsConnected())
 	{
 		ft_send(client.getFd(), ERR_ALREADYREGISTERED);
 		return;
@@ -23,5 +23,9 @@ void	Commands::User(Client &client, const std::string username, const std::strin
 	client.setUsername(username);
 	client.setRealname(realname);
 	ft_send(client.getFd(), SETREALUSERNAME(client));
-	client.setIsRegister(true);
+	if (client.getNickname() != "*")
+	{
+		ft_send(client.getFd(), WELCOME);
+		client.setIsConnected(true);
+	}
 }
