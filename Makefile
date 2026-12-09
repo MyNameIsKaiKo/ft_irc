@@ -13,16 +13,21 @@ DATA_DIR	= src/data
 INC_DIR     = includes
 
 SRCS        = $(SRC_DIR)/main.cpp \
-			  $(PARSER_DIR)/Message.cpp \
-              $(PARSER_DIR)/Parser.cpp \
-			  $(NETWORK_DIR)/init_server.cpp \
-			  $(NETWORK_DIR)/NetworkData.cpp \
-			  $(SRC_DIR)/Channel.cpp \
 			  $(SRC_DIR)/Client.cpp \
+			  $(SRC_DIR)/Channel.cpp \
+			  $(PARSER_DIR)/Parser.cpp \
+			  $(PARSER_DIR)/Message.cpp \
+			  $(PARSER_DIR)/cmdParsing.cpp \
+			  $(NETWORK_DIR)/NetworkData.cpp \
+			  $(NETWORK_DIR)/init_server.cpp \
+			  $(COMMAND_DIR)/User.cpp \
+			  $(COMMAND_DIR)/Pass.cpp \
+			  $(COMMAND_DIR)/Nick.cpp \
+			  $(COMMAND_DIR)/Mode.cpp \
 			  $(COMMAND_DIR)/Join.cpp \
 			  $(COMMAND_DIR)/ft_send.cpp
 
-			  
+
 
 OBJS        = $(SRCS:%.cpp=$(OBJ_DIR)%.o)
 DEPS        = $(SRCS:%.cpp=$(OBJ_DIR)%.d)

@@ -1,7 +1,7 @@
 #include "Commands.hpp"
 #include "NetworkData.hpp"
 
-void	Commands::Mode(Channel &channel, const std::string& mode) {
+void	Commands::Mode(Channel &channel, const std::string mode) {
 	//est ce que channel existe ?
 	// std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().find(channel.getName());
 	// for (; it != NETWORK->getChannels().end(); it++)
@@ -11,6 +11,8 @@ void	Commands::Mode(Channel &channel, const std::string& mode) {
 	// (void) mode;
 
 
-	if (mode.size() != 2)
+	// if (mode.size() != 2)
 		// err_mode
+	(void)channel;
+	(void)mode;
 }

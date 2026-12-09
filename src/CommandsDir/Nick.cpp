@@ -1,7 +1,7 @@
 #include "../../includes/Commands.hpp"
 #include "NetworkData.hpp"
 
-static bool	validChar(Client& client,const std::string& str)
+static bool	validChar(Client& client,const std::string str)
 {
 	for (size_t i = 0; i < str.length(); i++)
 	{
@@ -15,9 +15,9 @@ static bool	validChar(Client& client,const std::string& str)
 	return true;
 }
 
-static bool	availableNickname(Client& client, const std::string& nickname)
+static bool	availableNickname(Client& client, const std::string nickname)
 {
-	std::map<int, Client>::const_iterator	it = NETWORK->getClients().begin();
+	std::map<int, Client&>::const_iterator	it = NETWORK->getClients().begin();
 	for (; it != NETWORK->getClients().end(); it++)
 	{
 		if (client.getFd() != it->second.getFd() && nickname == it->second.getNickname())
@@ -29,7 +29,7 @@ static bool	availableNickname(Client& client, const std::string& nickname)
 	return true;
 }
 
-void	Commands::Nick(Client& client, const std::string& nickname) {
+void	Commands::Nick(Client& client, const std::string nickname) {
 	if (!client.getStatePasswrd())
 	{
 		ft_send(client.getFd(), ERR_NOTREGISTERED(client));
@@ -44,7 +44,7 @@ void	Commands::Nick(Client& client, const std::string& nickname) {
 		return;
 	std::string	lastNickname = client.getNickname();
 	client.setNickname(nickname);
-	std::map<int, Client>::const_iterator	it = NETWORK->getClients().begin();
+	std::map<int, Client&>::const_iterator	it = NETWORK->getClients().begin();
 	for (; it != NETWORK->getClients().end(); it++)
 		ft_send(it->second.getFd(), SETNICKNAME(client, lastNickname)); /* @warning I send everyone but only people in the same channel should receive it*/
 

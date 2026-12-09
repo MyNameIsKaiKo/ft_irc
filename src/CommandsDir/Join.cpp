@@ -32,7 +32,7 @@ static void joinChannel(Client& client, Channel& channel)
 	ft_send(client.getFd(), RPL_NAMREPLY(client, channel) + list);
 }
 
-void	Commands::Join(Client &client, const std::string& channelName, const std::string& password) {
+void	Commands::Join(Client &client, const std::string channelName, const std::string password) {
 	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().find(channelName);
 	if (it == NETWORK->getChannels().end())
 	{
