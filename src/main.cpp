@@ -3,23 +3,27 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jleray <marvin@d42.fr>                     +#+  +:+       +#+        */
+/*   By: ldepenne <ldepenne@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/11/18 16:31:04 by jleray           ###   ########.fr       */
+/*   Updated: 2026/12/09 16:27:42 by ldepenne         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <utility>
 #include "../includes/Header.hpp"
 
 int	serv_loop(int port, std::string password)
 {
-	NetworkData Network(port, password);
+	NETWORK->setPort(port);
+	NETWORK->setPassword(password);
+	std::vector<Message> msgs;
+	std::map<int, Client&>::iterator it;
 
-	try { Network.init(); }
+	try { NETWORK->init(); }
 	catch(const std::exception& e)
 	{
 		std::cout << e.what() << std::endl;
@@ -30,7 +34,6 @@ int	serv_loop(int port, std::string password)
 
 	while (1)
 	{
-		int n = epoll_wait(Network.getEpollfd(), events, MAX_EVENTS, -1); //attends que les fds soient prets
 		if (n == -1) {
 			if (errno == EINTR) continue ;
 			perror("epoll_wait()");
@@ -40,10 +43,10 @@ int	serv_loop(int port, std::string password)
 			int fd = events[i].data.fd;
 			uint32_t evs = events[i].events;
 
-			if (fd == Network.getListenfd()) {
+			if (fd == NETWORK->getListenfd()) {
 				// Nouvelle(s) connexion(s)
 				for (;;) {
-					int client_fd = accept(Network.getListenfd(), NULL, NULL);
+					int client_fd = accept(NETWORK->getListenfd(), NULL, NULL);
 					if (client_fd == -1) {
 						if (errno == EINTR || errno == ECONNABORTED)
 							continue ;
@@ -56,25 +59,40 @@ int	serv_loop(int port, std::string password)
 					struct epoll_event cev = {};
 					cev.events = EPOLLIN | EPOLLRDHUP;
 					cev.data.fd = client_fd;
-					if (epoll_ctl(Network.getEpollfd(), EPOLL_CTL_ADD, client_fd, &cev) == -1)
+					if (epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_ADD, client_fd, &cev) == -1)
 					{
 						perror("epoll_ctl: ");
 						close (client_fd);
+					}
+					else
+					{
+						Client	client(client_fd);
+						NETWORK->getClients().insert(std::make_pair<int, Client&>(client_fd, client));
 					}
 				}
 			}
 			else if (evs & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
 				// Déconnexion ou erreur
-				epoll_ctl(Network.getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
+				epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
 				close(fd);
 			}
 			else if (evs & EPOLLIN) {
 				char buf[1024];
 				ssize_t r = recv(fd, buf, sizeof(buf), 0);
-				if (r > 0) {
-					parseBuffer(buf);
+				if (r > 0)
+				{
+					it = NETWORK->getClients().find(fd);
+					if (it != NETWORK->getClients().end())
+					{
+						std::string s = std::string(buf, r);
+						it->second.appendBuffer(s);
+						msgs = parseBuffer(fd, it->second.getBuffer());
+						for (size_t j = 0; j < msgs.size(); j++)
+							dispatchCommand(msgs[j], it->second);
+					}
 				} else if (r == 0 || (r == -1 && errno != EAGAIN)) {
-					epoll_ctl(Network.getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
+					epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
+					NETWORK->getClients().erase(fd);
 					close(fd);
 				}
 			}
@@ -96,13 +114,13 @@ int	main(int ac, char **av)
 		return (0);
 	}
 	port = std::atoi(av[1]);
-	if (port < 1024 || port > 65535)
+	if (port < 1023 || port > 65535)
 	{
 		std::cout << "The choosed port is out of range : " << port << std::endl;
 		std::cout << "Please select a port between 1023 an 65535" << std::endl;
 		return (1);
 	}
-	password = av[2];
+	password = av[2];//verif password is ok
 	if (serv_loop(port, password))
 		return (1);
 	return (0);
