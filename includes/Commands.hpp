@@ -9,6 +9,8 @@
 # include <cstring>
 
 # define SERVNAME std::string("localhost")
+# define NB_MODE_ARG 3
+# define NB_MODE 2
 
 class Channel;
 
@@ -19,7 +21,8 @@ class Commands
 		static void	Nick(Client &client, const std::string nickname);
 		static void	User(Client &client, const std::string username, const std::string realname);
 		static void Join(Client &client, const std::string channelName, const std::string password);
-		static void Mode(Channel &channel, const std::string mode);
+		static void Mode(const std::string channelName, const std::string mode);
+		static void Mode(const std::string channelName, const std::string mode, const std::string arg);
 		static void Invite(Client &client, const std::string& nickname, const std::string& channelName);
 };
 

@@ -41,4 +41,13 @@ void	dispatchCommand(Message& msg, Client& client)
 		else
 			Commands::Invite(client, params[0], params[1]);
 	}
+	else if (cmd == "MODE")
+	{
+		if (params.size() == 2)
+			Commands::Mode(params[0], params[1]);
+		else if (params.size() == 3)
+			Commands::Mode(params[0], params[1], params[2]);
+		else
+			std::cout << "send an error" << std::endl;
+	}
 }
