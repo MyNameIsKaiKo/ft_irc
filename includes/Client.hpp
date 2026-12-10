@@ -18,7 +18,7 @@ class	Client {
 		std::string		getCmd() const;
 		std::string&	getBuffer();
 		bool			getStatePasswrd() const;
-		bool			getIsRegister() const;
+		bool			getIsConnected() const;
 
 		//setFunc
 		void		setRealname(const std::string newNick);
@@ -26,7 +26,7 @@ class	Client {
 		void		setNickname(const std::string newNick);
 		void		setCmd(const std::string cmd);
 		void		setStatePasswrd(bool val);
-		void		setIsRegister(bool val);
+		void		setIsConnected(bool val);
 
 		bool		operator==(const Client& other) const;
 		bool		operator!=(const Client& other) const;
@@ -39,7 +39,7 @@ class	Client {
 		std::string	_linecmd;
 		std::string	_recvBuffer;
 		bool		_password;
-		bool		_isRegister;
+		bool		_isConnected;
 };
 
 #endif

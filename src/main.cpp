@@ -6,7 +6,7 @@
 /*   By: ldepenne <ldepenne@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/12/09 16:27:42 by ldepenne         ###   ########.fr       */
+/*   Updated: 2026/12/09 18:11:57 by ldepenne         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,8 +67,8 @@ int	serv_loop(int port, std::string password)
 					}
 					else
 					{
-						Client	client(client_fd);
-						NETWORK->getClients().insert(std::make_pair<int, Client&>(client_fd, client));
+						Client	*client = new Client(client_fd);
+						NETWORK->getClients().insert(std::make_pair<int, Client&>(client_fd, *client));
 					}
 				}
 			}

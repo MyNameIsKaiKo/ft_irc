@@ -1,6 +1,6 @@
 #include "Client.hpp"
 
-Client::Client(int fd) : _fd(fd), _nickname("*"), _password(false), _isRegister(false) {}
+Client::Client(int fd) : _fd(fd), _nickname("*"), _password(false), _isConnected(false) {}
 
 Client::~Client() {}
 
@@ -14,7 +14,7 @@ std::string	Client::getUsername() const { return _username; }
 std::string	Client::getNickname() const { return _nickname; }
 std::string	Client::getCmd() const { return _linecmd;}
 bool		Client::getStatePasswrd() const { return _password; }
-bool		Client::getIsRegister() const { return _isRegister; }
+bool		Client::getIsConnected() const { return _isConnected; }
 std::string&	Client::getBuffer() {return (this->_recvBuffer);}
 
 //setFunc
@@ -23,7 +23,7 @@ void	Client::setUsername(const std::string username) { _username = username; }
 void	Client::setNickname(const std::string nickname) { _nickname = nickname; }
 void	Client::setCmd(const std::string cmd) { _linecmd = cmd; }
 void	Client::setStatePasswrd(bool val) { _password = val; }
-void	Client::setIsRegister(bool val) { _isRegister = val; }
+void	Client::setIsConnected(bool val) { _isConnected = val; }
 
 bool	Client::operator==(const Client& other) const {
 	if (this == &other)
