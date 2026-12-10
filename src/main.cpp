@@ -34,6 +34,7 @@ int	serv_loop(int port, std::string password)
 
 	while (1)
 	{
+		int n = epoll_wait(NETWORK->getEpollfd(), events, MAX_EVENTS, -1); //attends que les fds soient prets
 		if (n == -1) {
 			if (errno == EINTR) continue ;
 			perror("epoll_wait()");
