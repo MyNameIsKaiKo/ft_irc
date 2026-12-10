@@ -15,7 +15,7 @@
 #define ERR_NOSUCHNICK(client, nickname) std::string(":" + SERVNAME + " 401 " + client.getNickname() + " " + nickname + " :No such nick\r\n")
 #define ERR_NOSUCHCHANNEL(client, channel) std::string(":" + SERVNAME + " 403 " + client.getNickname() + " " + channel + " :No such channel\r\n")
 #define ERR_NOTONCHANNEL(client, channel) std::string(":" + SERVNAME + " 442 " + client.getNickname() + " " + channel.getName() + " :You're not on that channel\r\n")
-#define ERR_NOTCHANNELOPERATOR(client, channel) std::string(":" + SERVNAME + client.getNickname() + "you're not operator in " + channel.getName())
+#define ERR_CHANOPRIVSNEEDED(client, channel) std::string(":" + SERVNAME + " 481 " + client.getNickname() + " " + channel.getName() + " :You're not channel operator\r\n")
 #define ERR_NEEDMOREPARAMS(client, command) std::string(":" + SERVNAME + " 461 " + client.getNickname() + " " + command + " :Not enough parameters\\r\n")
 
 //other messages
