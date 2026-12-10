@@ -25,7 +25,7 @@ void	Commands::User(Client &client, const std::string username, const std::strin
 	ft_send(client.getFd(), SETREALUSERNAME(client));
 	if (client.getNickname() != "*")
 	{
-		ft_send(client.getFd(), WELCOME);
+		ft_send(client.getFd(), RPL_WELCOME);
 		client.setIsConnected(true);
 	}
 }
