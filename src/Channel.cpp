@@ -50,6 +50,14 @@ bool Channel::isOnChannel(Client& client) {
 	return true;
 }
 
+bool Channel::isOperator(Client& client)
+{
+	std::map<int, Client&>::iterator it = getOperators().find(client.getFd());
+	if (it == getOperators().end())
+		return (false);
+	return (true);
+}
+
 bool Channel::checkList(const Client* client) {
 	for (std::vector<Client*>::iterator it = _invitList.begin(); it != _invitList.end(); it++)
 	{
