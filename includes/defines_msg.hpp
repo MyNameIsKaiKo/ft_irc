@@ -31,4 +31,5 @@
 #define RPL_NAMREPLY(client, channel) std::string(":" + SERVNAME + " 353 " + client.getNickname() + " = " + channel.getName() + " :")
 #define RPL_ENDOFNAMES(client, channel) std::string(":" + SERVNAME + " 366 " + client.getNickname() + " " + channel.getName() + " :End of /NAMES list\r\n")
 #define RPL_INVITING(client, invited, channel) std::string(":" + SERVNAME + " 341 " + client.getNickname() + " " + invited.getNickname() + " " + channel.getName() + "\r\n")
-
+#define RPL_INVITELIST(client, channel) std::string(":" + SERVNAME + " 336 " + client.getNickname() + " " + channel.getName() + "\r\n")
+#define RPL_ENDOFINVITELIST(client) std::string(":" + SERVNAME + " 337 " + client.getNickname() + " :End of /NAMES list\r\n")

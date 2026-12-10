@@ -36,7 +36,11 @@ void	dispatchCommand(Message& msg, Client& client)
 	}
 	else if (cmd == "INVITE")
 	{
+		std::string empt;
+
 		if (params.empty())
+			Commands::Invite(client, empt, empt);
+		else if (params.size() < 2)
 			ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "INVITE"));
 		else
 			Commands::Invite(client, params[0], params[1]);

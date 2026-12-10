@@ -20,7 +20,7 @@ class Commands
 		static void	User(Client &client, const std::string username, const std::string realname);
 		static void Join(Client &client, const std::string channelName, const std::string password);
 		static void Mode(Channel &channel, const std::string mode);
-		static void Invite(Client &client, const std::string& nickname, const std::string& channelName);
+		static void Invite(Client &client, const std::string nickname, const std::string channelName);
 		static void Topic(Client &client, const std::string& channelName, std::string& topic);
 };
 
