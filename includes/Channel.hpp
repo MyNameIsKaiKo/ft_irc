@@ -55,6 +55,7 @@ class Channel
 		void changePasswordStatus();
 
 		bool isOnChannel(Client& client);
+		bool isOperator(Client& client);
 
 		bool checkList(const Client* client);//check if a client is on the invitList (on invite only mode +i)
 		void addInvite(Client* invited);//add a client to the invite list
