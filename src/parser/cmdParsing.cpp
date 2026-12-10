@@ -12,7 +12,7 @@ void	dispatchCommand(Message& msg, Client& client)
 			ft_send(client.getFd(), ":" + SERVNAME + " 461 " + client.getNickname() + " PASS :Not enough parameters\r\n");
 			return ;
 		}
-		Commands::Pass(client, params[0], NETWORK->getPassword());
+		Commands::Pass(client, params[0]);
 	}
 	else if (cmd == "NICK")
 	{

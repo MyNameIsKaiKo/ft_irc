@@ -1,5 +1,4 @@
 #pragma once
-#include "Channel.hpp"
 
 // error messages
 #define ERR_PASSWDMISMATCH(client) std::string(":" + SERVNAME + " 464 " + client.getNickname() + " :Invalid Password\r\n")

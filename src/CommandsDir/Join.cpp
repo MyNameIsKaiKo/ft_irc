@@ -1,5 +1,6 @@
 #include "../../includes/Commands.hpp"
 #include "../../includes/NetworkData.hpp"
+#include "Channel.hpp"
 
 void joinChannel(Client& client, Channel& channel)
 {
@@ -33,9 +34,9 @@ void	Commands::Join(Client &client, const std::string channelName, const std::st
 		joinChannel(client, newChannel);
 	}
 	else if (it->second.getSize() == it->second.getConnexions())
-		ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
+		std::cout << ERR_CHANNELISFULL(client, it->second);//ft_send(client.getFd(), ERR_CHANNELISFULL(client, it->second));
 	else if (it->second.getInviteStatus() && !it->second.checkList(&client))
-		ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
+		std::cout << ERR_INVITEONLYCHAN(client, it->second);//ft_send(client.getFd(), ERR_INVITEONLYCHAN(client, it->second));
 	else if (it->second.getPasswordStatus() && it->second.getPassword() != password)
 		std::cout << ERR_BADCHANNELKEY(client, it->second);//ft_send(client.getFd(), ERR_BADCHANNELKEY(client, it->second));
 	else

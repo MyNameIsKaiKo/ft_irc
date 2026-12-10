@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <map>
 #include <algorithm>
+#include "Client.hpp"
 #include "Channel.hpp"
 
 #define MAX_EVENTS 32
