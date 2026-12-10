@@ -45,8 +45,12 @@ void Channel::removeOperator(const int fd) {
 
 bool Channel::isOnChannel(Client& client) {
 	std::map<int, Client&>::iterator it = getMembers().find(client.getFd());
+	std::map<int, Client&>::iterator it2 = getOperators().find(client.getFd());
 	if (it == getMembers().end())
-		return false;
+	{
+		if (it2 == getOperators().end())
+			return false;
+	}
 	return true;
 }
 
