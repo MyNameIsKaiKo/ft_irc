@@ -16,7 +16,6 @@ class Channel
 		unsigned int			_connexions;//nbr of users actually connected
 		unsigned int			_size;//max size of a channel (+l)
 		bool					_inviteStatus;//if the channel is on invite only mode (+i)
-		bool					_isTopic;//true if there is a topic set, false by default
 		bool					_topicStatus;//if the topic is restricted to operators or not (+t)
 		bool					_passwordStatus;//if the channel is restricted by a password (+k)
 		std::string 			_name;
@@ -45,7 +44,6 @@ class Channel
 		unsigned int getConnexions(void) const;
 		unsigned int getSize(void) const;
 		bool getInviteStatus(void) const;
-		bool getIsTopic(void) const;
 		bool getTopicStatus(void) const;
 		bool getPasswordStatus(void) const;
 
@@ -53,7 +51,6 @@ class Channel
 		void setTopic(std::string& newTopic);
 		void setPassword(std::string& newPass);
 		void changeInviteStatus();
-		void changeIsTopic();
 		void changeTopicStatus();
 		void changePasswordStatus();
 
@@ -61,10 +58,10 @@ class Channel
 
 		bool checkList(const Client* client);//check if a client is on the invitList (on invite only mode +i)
 		void addInvite(Client* invited);//add a client to the invite list
-		void removeInvite(const Client* invited);//remove a client from the invite list(when this client join the channel)
+		void removeInvite(const Client* invited);//remove a client from the invite list (when this client join the channel)
 
 		void printop(void);//for debug, remove later
 };
 
-void joinChannel(Client& client, Channel& channel);
+void	joinChannel(Client& client, Channel& channel);
 void	ft_send(const int& fd, const std::string& msg);

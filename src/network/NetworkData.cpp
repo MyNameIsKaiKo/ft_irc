@@ -11,6 +11,10 @@ NetworkData::~NetworkData() {
 		close(_epfd);
 	if (_listen_fd >= 0)
 		close(_listen_fd);
+	for (std::map<std::string, Channel&>::iterator it = getChannels().begin(); it != getChannels().end(); it++)
+		delete (&it->second);
+	for (std::map<int, Client&>::iterator it = getClients().begin(); it != getClients().end(); it++)
+		delete (&it->second);
 }
 
 NetworkData* NetworkData::getInstance() {

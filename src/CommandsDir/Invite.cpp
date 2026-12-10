@@ -1,7 +1,7 @@
 #include "Commands.hpp"
 #include "NetworkData.hpp"
 
-void Commands::Invite(Client &client, const std::string& channelName, const std::string& nickname) {
+void Commands::Invite(Client &client, const std::string& nickname, const std::string& channelName) {
 	try
 	{
 		Channel& channel = NETWORK->getChannel(channelName);

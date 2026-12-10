@@ -1,10 +1,10 @@
 #include "Channel.hpp"
 
 
-Channel::Channel(): _connexions(0), _size(INT_MAX), _inviteStatus(false), _isTopic(false), _topicStatus(false), _passwordStatus(false), _name("default"), _topic(""), _password("") {
+Channel::Channel(): _connexions(0), _size(INT_MAX), _inviteStatus(false), _topicStatus(false), _passwordStatus(false), _name("default") {
 }
 
-Channel::Channel(const std::string& name, Client &operators): _size(INT_MAX), _inviteStatus(false), _isTopic(false), _topicStatus(false), _passwordStatus(false), _name(name), _topic(""), _password("") {
+Channel::Channel(const std::string& name, Client &operators): _size(INT_MAX), _inviteStatus(false), _topicStatus(false), _passwordStatus(false), _name(name) {
 	_operators.insert(std::make_pair<int, Client&>(operators.getFd(), operators));
 	joinChannel(operators, *this);
 	_connexions = 1;
@@ -50,7 +50,6 @@ bool Channel::isOnChannel(Client& client) {
 	return true;
 }
 
-
 bool Channel::checkList(const Client* client) {
 	for (std::vector<Client*>::iterator it = _invitList.begin(); it != _invitList.end(); it++)
 	{
@@ -81,7 +80,6 @@ std::string& Channel::getName(void) { return _name; }
 unsigned int Channel::getConnexions(void) const { return _connexions; }
 unsigned int Channel::getSize(void) const { return _size; }
 bool Channel::getInviteStatus(void) const { return _inviteStatus; }
-bool Channel::getIsTopic(void) const { return _isTopic; }
 bool Channel::getTopicStatus(void) const { return _topicStatus; }
 bool Channel::getPasswordStatus(void) const { return _passwordStatus; }
 std::string& Channel::getTopic(void) { return _topic; }
@@ -92,7 +90,6 @@ void Channel::setPassword(std::string& newPass) { _password = newPass; }
 void Channel::setTopic(std::string& newTopic) {	_topic = newTopic; }
 
 void Channel::changeInviteStatus() { _inviteStatus = !_inviteStatus; }
-void Channel::changeIsTopic() { _isTopic = !_isTopic; }
 void Channel::changeTopicStatus() { _topicStatus = !_topicStatus; }
 void Channel::changePasswordStatus() { _passwordStatus = !_passwordStatus; }
 
