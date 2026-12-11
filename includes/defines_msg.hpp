@@ -15,7 +15,8 @@
 #define ERR_NOSUCHNICK(client, nickname) std::string(":" + SERVNAME + " 401 " + client.getNickname() + " " + nickname + " :No such nick\r\n")
 #define ERR_NOSUCHCHANNEL(client, channel) std::string(":" + SERVNAME + " 403 " + client.getNickname() + " " + channel + " :No such channel\r\n")
 #define ERR_NOTONCHANNEL(client, channel) std::string(":" + SERVNAME + " 442 " + client.getNickname() + " " + channel.getName() + " :You're not on that channel\r\n")
-#define ERR_NEEDMOREPARAMS(client, command) std::string(":" + SERVNAME + " 461 " + client.getNickname() + " " + command + " :Not enough parameters\r\n")
+#define ERR_NOTCHANNELOPERATOR(client, channel) std::string(":" + SERVNAME + client.getNickname() + "you're not operator in " + channel.getName())
+#define ERR_NEEDMOREPARAMS(client, command) std::string(":" + SERVNAME + " 461 " + client.getNickname() + " " + command + " :Not enough parameters\\r\n")
 
 //other messages
 #define SETNICKNAME(client, lastNickname) std::string(":" + lastNickname + "!" + client.getUsername() + "@" + SERVNAME + " NICK " + client.getNickname() + "\r\n")
@@ -30,3 +31,5 @@
 #define RPL_NAMREPLY(client, channel) std::string(":" + SERVNAME + " 353 " + client.getNickname() + " = " + channel.getName() + " :")
 #define RPL_ENDOFNAMES(client, channel) std::string(":" + SERVNAME + " 366 " + client.getNickname() + " " + channel.getName() + " :End of /NAMES list\r\n")
 #define RPL_INVITING(client, invited, channel) std::string(":" + SERVNAME + " 341 " + client.getNickname() + " " + invited.getNickname() + " " + channel.getName() + "\r\n")
+#define RPL_INVITELIST(client, channel) std::string(":" + SERVNAME + " 336 " + client.getNickname() + " " + channel.getName() + "\r\n")
+#define RPL_ENDOFINVITELIST(client) std::string(":" + SERVNAME + " 337 " + client.getNickname() + " :End of /NAMES list\r\n")
