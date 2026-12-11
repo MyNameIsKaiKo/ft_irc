@@ -1,9 +1,11 @@
 #include "Header.hpp"
+#include "defines_msg.hpp"
 
 void	dispatchCommand(Message& msg, Client& client)
 {
 	std::string					cmd = msg.getCommand();
 	std::vector<std::string>	params = msg.getParams();
+	std::string					empt;
 
 	if (cmd == "PASS")
 	{
@@ -44,6 +46,30 @@ void	dispatchCommand(Message& msg, Client& client)
 			ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "INVITE"));
 		else
 			Commands::Invite(client, params[0], params[1]);
+	}	
+	else if (cmd == "TOPIC")
+	{
+		if (params.empty())
+			ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "TOPIC"));
+		else
+			Commands::Topic(client, params[0], params.size() == 1 ? empt : params[1]);
+	}
+	else if (cmd == "KICK")
+	{
+		if (params.empty() || params.size() < 2)
+			ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "KICK"));
+		else
+			Commands::Kick(client, params[0], params[1], params.size() == 2 ? empt : params[2]);
+	}
+	else if (cmd == "PRIVMSG")
+	{
+		if (params.empty())
+			ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "PRIVMSG"));
+		else if (params.size() < 2)
+			ft_send(client.getFd(), ERR_NOTEXTTOSEND(client));
+		else
+			Commands::Privmsg(client, params[0], params[1]);
+
 	}
 	else if (cmd == "MODE")
 	{
