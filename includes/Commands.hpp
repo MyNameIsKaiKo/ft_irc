@@ -23,6 +23,7 @@ class Commands
 		static void Invite(Client &client, const std::string& nickname, const std::string& channelName);
 		static void Topic(Client &client, const std::string& channelName, std::string& topic);
 		static void Kick(Client &client, const std::string& channelName, const std::string& nickname, std::string& reason);
+		static void Privmsg(Client &client, const std::string& target, const std::string& message);
 };
 
 void	dispatchCommand(Message& msg, Client& client);

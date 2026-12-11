@@ -6,7 +6,7 @@
 /*   By: jleray <marvin@d42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 14:23:36 by jleray            #+#    #+#             */
-/*   Updated: 2026/11/25 09:19:04 by jleray           ###   ########.fr       */
+/*   Updated: 2026/12/11 11:15:38 by jb               ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,10 +68,14 @@ Message	tokenize(std::string raw)
 		mess.setCommand(raw);
 		return (mess);
 	}
+	if (raw.empty())
+		return (mess);
 	while (!raw.empty())
 	{
-		while(raw[0] == ' ')
+		while(!raw.empty() && raw[0] == ' ')
 			raw.erase(0, 1);
+		if (raw.empty())
+			break ;
 		if (raw[0] == ':')
 		{
 			tmp.push_back(raw.substr(1, raw.length()));

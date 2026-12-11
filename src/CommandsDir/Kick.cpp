@@ -37,6 +37,6 @@ void Commands::Kick(Client &client, const std::string &channelName, const std::s
 	}
 	catch (const NetworkData::ClientNotFound& e)
 	{
-		ft_send(client.getFd(), ERR_NOSUCHNICK(client, channelName));
+		ft_send(client.getFd(), ERR_NOSUCHNICK(client, nickname));
 	}
 }

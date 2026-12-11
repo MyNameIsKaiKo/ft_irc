@@ -28,7 +28,8 @@ SRCS        = $(SRC_DIR)/main.cpp \
 			  $(COMMAND_DIR)/Invite.cpp \
 			  $(COMMAND_DIR)/ft_send.cpp \
 			  $(COMMAND_DIR)/Kick.cpp \
-			  $(COMMAND_DIR)/Topic.cpp
+			  $(COMMAND_DIR)/Topic.cpp \
+			  $(COMMAND_DIR)/Privmsg.cpp
 
 
 
