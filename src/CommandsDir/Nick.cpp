@@ -17,12 +17,9 @@ static bool	validChar(Client& client,const std::string str)
 
 static bool	availableNickname(Client& client, const std::string nickname) //focntionne pas
 {
-	std::map<int, Client&>::iterator	tit = NETWORK->getClients().find(5);
-	std::cout << "test avec fd en brut: " << tit->first << " " << tit->second.getNickname() << std::endl;
 	std::map<int, Client&>::iterator	it = NETWORK->getClients().begin();
 	for (; it != NETWORK->getClients().end(); it++)
 	{
-		std::cout << "check double nickname: " << it->first << " " << it->second.getNickname() << std::endl;
 		if (client.getFd() != it->second.getFd() && nickname == it->second.getNickname())
 		{
 			ft_send(client.getFd(), ERR_NICKNAMEINUSE(client));
@@ -48,8 +45,6 @@ void	Commands::Nick(Client& client, const std::string nickname) {
 	std::string	lastNickname = client.getNickname();
 	client.setNickname(nickname);
 
-	std::map<int, Client&>::iterator	tit = NETWORK->getClients().find(client.getFd());
-	std::cout << client.getNickname() << " in network " << tit->second.getNickname() << std::endl;
 	std::map<int, Client&>::iterator	it = NETWORK->getClients().begin();
 	for (; it != NETWORK->getClients().end(); it++)
 	{
