@@ -29,7 +29,7 @@ void Channel::addOperator(Client& operators) {
 	@warning add security */
 void Channel::removeMember(const int fd) {
 	std::map<int, Client&>::iterator it = _members.find(fd);
-	if (it == _operators.end())
+	if (it == _members.end())
 		throw UserNotInChannel();
 	_members.erase(it);
 	_connexions--;
