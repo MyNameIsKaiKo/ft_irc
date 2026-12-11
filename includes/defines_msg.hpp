@@ -24,7 +24,7 @@
 #define WELCOME std::string(":" + SERVNAME + " :Welcome in this server\r\n")
 #define DEFAULTREALUSERNAME std::string(":Your username and realname have been set by default to your nickname\r\n")
 #define SETREALUSERNAME(client) std::string(":" + SERVNAME + " your username is " + client.getUsername() + " your realname is " + client.getRealname() + "\r\n")
-#define KICKMESSAGE(client, kicked, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " KICK " + channel.getName() + kicked.getNickname() + ":" + reason + "\r\n")
+#define KICKMESSAGE(client, kicked, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " KICK " + channel.getName() + " " + kicked.getNickname() + " :" + reason + "\r\n")
 #define PRIVMSG(client, target, message) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PRIVMSG " + target + " :" + message + "\r\n")
 
 //messages sent after joining a channel
