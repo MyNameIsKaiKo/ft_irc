@@ -18,7 +18,6 @@ class Channel
 		bool					_inviteStatus;//if the channel is on invite only mode (+i)
 		bool					_topicStatus;//if the topic is restricted to operators or not (+t)
 		bool					_passwordStatus;//if the channel is restricted by a password (+k)
-		bool					_singleOperator;//s'il n'y a plus qu'un seul operator qui veut ne plus l'etre (peut etre le rattacher au client aussi) => si ca a deja etait dis pour lui, sur ce channel
 		std::string 			_name;
 		std::string				_topic;//name of the topic
 		std::string				_password;//password of the channel (+k)
