@@ -6,7 +6,7 @@
 /*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/12/14 11:45:49 by nredouan         ###   ########.fr       */
+/*   Updated: 2026/12/14 13:52:50 by nredouan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,6 +95,7 @@ int	serv_loop(int port, std::string password)
 					{
 						std::string s = std::string(buf, r);
 						it->second.appendBuffer(s);
+						//liberer l'ancien
 						msgs = parseBuffer(fd, it->second.getBuffer());
 						for (size_t j = 0; j < msgs.size(); j++)
 							dispatchCommand(msgs[j], it->second);

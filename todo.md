@@ -3,6 +3,8 @@ TEST SUR HEXCHAT
 
 MODE (Lisa)
 PARSER - TOPIC - INVITE - KICK(JB)
+QUIT (quitte le serv)
+PART (quitte le channel)
 private msg
 les signaux:
 	- quand on ctrl c sur ./irc => couper les autres
