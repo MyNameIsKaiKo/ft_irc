@@ -38,8 +38,6 @@ void	dispatchCommand(Message& msg, Client& client)
 	}
 	else if (cmd == "INVITE")
 	{
-		std::string empt;
-
 		if (params.empty())
 			Commands::Invite(client, empt, empt);
 		else if (params.size() < 2)
@@ -82,5 +80,14 @@ void	dispatchCommand(Message& msg, Client& client)
 			Commands::Mode(params[0], params[1], params[2]);
 		else
 			std::cout << "send an error" << std::endl;
+	}
+	else if (cmd == "PART")
+	{
+		if (params.empty())
+			ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "PART"));
+		else if (params.size() == 1)
+			Commands::Part(client, params[0], empt);
+		else
+			Commands::Part(client, params[0], params[1]);
 	}
 }
