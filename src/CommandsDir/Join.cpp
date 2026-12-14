@@ -8,10 +8,7 @@ void joinChannel(Client& client, Channel& channel)
 
 	if (channel.getInviteStatus() && channel.checkList(&client))
 		channel.removeInvite(&client);
-	for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
-		ft_send(it->second.getFd(), JOINMSG(client, channel));
-	for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
-		ft_send(it->second.getFd(), JOINMSG(client, channel));
+	channel.sendAll(JOINMSG(client, channel));
 	if (!channel.getTopic().empty())
 		ft_send(client.getFd(), RPL_TOPIC(client, channel));
 	else
