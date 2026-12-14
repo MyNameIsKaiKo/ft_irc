@@ -23,7 +23,7 @@ static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator
 {
 	if (arg.empty())
 	{
-		ft_send(client.getFd(), ERR_INVALIDKEY(client));
+		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "MODE"));
 		return;
 	}
 	if (!it->second.getPasswordStatus() && mode[0] == '-')
@@ -72,17 +72,17 @@ static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterato
 {
 	if (arg.empty())
 	{
-		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "nickname of new operator"));
+		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "MODE"));
 		return;
 	}
 	std::map<int, Client&>::iterator itclient = whichClient(arg, it->second.getOperators().begin(), it->second.getOperators().end());
 	if (isOperator(arg, it) && mode[0] == '-')
 	{
+		if (it->second.getOperators().size() == 1)
+			ft_send(client.getFd(), LASTOPERATOR(client));
+		it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
 		it->second.removeOperator(itclient->first);
-		if (it->second.getMembers().size() == 0)
-			ft_send(client.getFd(), LASTOPERATOR);
-		else
-			it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
+		it->second.addMember(itclient->second);
 	}
 	else if (!isOperator(arg, it) && mode[0] == '+')
 	{

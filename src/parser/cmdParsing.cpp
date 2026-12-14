@@ -71,14 +71,12 @@ void	dispatchCommand(Message& msg, Client& client)
 	}
 	else if (cmd == "MODE")
 	{
-		if (params.size() < 2)
-			ft_send(client.getFd(), RPL_CHANNELMODEIS(client));
-		else if (params.size() == 2)
+		if (params.size() == 2)
 			Commands::Mode(client, params[0], params[1], empt);
 		else if (params.size() == 3)
 			Commands::Mode(client, params[0], params[1], params[2]);
-		else
-			std::cout << "send an error" << std::endl;
+		else if (params.size() == 1)
+			ft_send(client.getFd(), RPL_CHANNELMODEIS(client));
 	}
 	else if (cmd == "PART")
 	{
