@@ -27,9 +27,15 @@ void Commands::Kick(Client &client, const std::string &channelName, const std::s
 			channel.removeOperator(kicked.getFd());
 		else
 			channel.removeMember(kicked.getFd());
+		if (channel.getConnexions() == 0)
+		{
+			NETWORK->removeChannel(channel);
+			delete &channel;
+		}
 	}
 	catch (const NetworkData::ChannelNotFound& e) {
 		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName)); }
 	catch (const NetworkData::ClientNotFound& e) {
 		ft_send(client.getFd(), ERR_NOSUCHNICK(client, nickname)); }
+
 }
