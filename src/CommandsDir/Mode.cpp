@@ -1,21 +1,22 @@
 #include "Commands.hpp"
 #include "NetworkData.hpp"
 
-static void	inviteOnly(std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+static void	inviteOnly(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode)
 {
 	if ((!it->second.getInviteStatus() && mode[0] == '-')
 		||(it->second.getInviteStatus() && mode[0] == '+'))
 		return;
 	it->second.changeInviteStatus();
-	//send all peopel in ths channel
+	it->second.sendAll(CHANGEMODE(client, mode, it->second.getName()));
 }
 
-static void	restricTopic(std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+static void	restricTopic(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode)
 {
 	if ((!it->second.getTopicStatus() && mode[0] == '-')
 		||(it->second.getTopicStatus() && mode[0] == '+'))
 		return;
-	it->second.changeTopicStatus(); //send all peopel in ths channel
+	it->second.changeTopicStatus();
+	it->second.sendAll(CHANGEMODE(client, mode, it->second.getName()));
 }
 
 static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
@@ -25,19 +26,22 @@ static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator
 		ft_send(client.getFd(), ERR_INVALIDKEY(client));
 		return;
 	}
-	if ((!it->second.getPasswordStatus() && mode[0] == '-'))
+	if (!it->second.getPasswordStatus() && mode[0] == '-')
 		return;
-	if ((it->second.getPasswordStatus() && mode[0] == '+'))
+	if (it->second.getPasswordStatus())
 	{
-		ft_send(client.getFd(), CHANGEMDP(client, arg)); //send all people in this channel
+		if (mode[0] == '-')
+		{
+			it->second.sendAll(CHANGEMODE(client, mode, it->second.getName()));
+			return;
+		}
+		it->second.sendAll(CHANGEMDP(client, arg));
 		it->second.setPassword(arg);
 		return;
 	}
-	std::cout << "state Password before: " << it->second.getPasswordStatus() << std::endl;
 	it->second.changePasswordStatus();
 	it->second.setPassword(arg);
-	std::cout << "state Password after:" << it->second.getPasswordStatus() << std::endl;
-	ft_send(client.getFd(), CHANGEMDP(client, arg)); //send all people in this channel
+	it->second.sendAll(CHANGEMDP(client, arg));
 }
 
 static bool	isOperator(const std::string search, std::map<std::string, Channel&>::iterator channel)
@@ -48,7 +52,7 @@ static bool	isOperator(const std::string search, std::map<std::string, Channel&>
 		if (search == it->second.getNickname())
 			break;
 	}
-	if (search == it->second.getNickname())
+	if (search != it->second.getNickname())
 		return false;
 	return true;
 }
@@ -71,34 +75,20 @@ static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterato
 		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "nickname of new operator"));
 		return;
 	}
-	if (isOperator(arg, it))
+	std::map<int, Client&>::iterator itclient = whichClient(arg, it->second.getOperators().begin(), it->second.getOperators().end());
+	if (isOperator(arg, it) && mode[0] == '-')
 	{
-		std::map<int, Client&>::iterator itclient = whichClient(arg, it->second.getOperators().begin(), it->second.getOperators().end());
-		if (mode[0] == '-')
-		{
-			it->second.removeOperator(itclient->first);
-			if (it->second.getMembers().size() == 0)
-				std::cout << "warning les modes mis en places sur le channel resterons en l'etat. Il n'y aura plus d'administrateur sur ce channel" << std::endl;
-			else
-				std::cout << arg << "n'est plus op" << std::endl;
-		}
-		else if (mode[0] == '+')
-			std::cout << arg << "est deja operator" << std::endl;
-		return;
+		it->second.removeOperator(itclient->first);
+		if (it->second.getMembers().size() == 0)
+			ft_send(client.getFd(), LASTOPERATOR);
+		else
+			it->second.sendAll(SUPPOPERATOR(client, arg));
 	}
-	std::map<int, Client&>::iterator itclient = whichClient(arg, it->second.getMembers().begin(), it->second.getMembers().end());
-	if (itclient == it->second.getMembers().end())
-	{
-		std::cout << "la personne que tu veux ajouter n'est pas membre" << std::endl;
-		return;
-	}
-	if (mode[0] == '+')
+	else if (!isOperator(arg, it) && mode[0] == '+')
 	{
 		it->second.addOperator(itclient->second);
-		std::cout << arg << "est mtn op" << std::endl;
+		it->second.sendAll(ADDOPERATOR(client, arg));
 	}
-	else if (mode[0] == '-')
-		std::cout << arg << "n'est pas operateur" << std::endl;
 }
 
 /* @todo parse arg */
@@ -131,10 +121,10 @@ void	Commands::Mode(Client &client, const std::string channelName, const std::st
 		;
 	switch (i) {
 		case 0:
-			inviteOnly(it, mode, arg);
+			inviteOnly(client, it, mode);
 			break;
 		case 1:
-			restricTopic(it, mode, arg);
+			restricTopic(client, it, mode);
 			break;
 		case 2:
 			channelKey(client, it, mode, arg);

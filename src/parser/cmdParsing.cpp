@@ -76,10 +76,7 @@ void	dispatchCommand(Message& msg, Client& client)
 		if (params.size() < 2)
 			ft_send(client.getFd(), RPL_CHANNELMODEIS(client));
 		else if (params.size() == 2)
-		{
-			std::string empt;
 			Commands::Mode(client, params[0], params[1], empt);
-		}
 		else if (params.size() == 3)
 			Commands::Mode(client, params[0], params[1], params[2]);
 		else
