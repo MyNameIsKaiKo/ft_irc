@@ -14,7 +14,10 @@ NetworkData::~NetworkData() {
 	for (std::map<std::string, Channel&>::iterator it = getChannels().begin(); it != getChannels().end(); it++)
 		delete (&it->second);
 	for (std::map<int, Client&>::iterator it = getClients().begin(); it != getClients().end(); it++)
+	{
+		close(it->second.getFd());
 		delete (&it->second);
+	}
 }
 
 NetworkData* NetworkData::getInstance() {
@@ -78,4 +81,12 @@ void NetworkData::addClient(Client& client) {
 
 void NetworkData::addChannel(Channel& channel) {
 	_channels.insert(std::make_pair<std::string, Channel&>(channel.getName(), channel));
+}
+
+void NetworkData::removeChannel(Channel& channel) {
+	_channels.erase(channel.getName());
+}
+
+void NetworkData::removeClient(Client& client) {
+	_clients.erase(client.getFd());
 }

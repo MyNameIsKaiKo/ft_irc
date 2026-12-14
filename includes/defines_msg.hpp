@@ -28,6 +28,7 @@
 #define SETREALUSERNAME(client) std::string(":" + SERVNAME + " your username is " + client.getUsername() + " your realname is " + client.getRealname() + "\r\n")
 #define KICKMESSAGE(client, kicked, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " KICK " + channel.getName() + " " + kicked.getNickname() + " :" + reason + "\r\n")
 #define PRIVMSG(client, target, message) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PRIVMSG " + target + " :" + message + "\r\n")
+#define PARTMSG(client, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PART " + channel.getName() + " " + reason + "\r\n")
 
 //mode
 #define ERR_UNKNOWNMODE(client, modechar) std::string(client.getNickname() + " " + modechar + " : is unknown mode char to me ('-' or '+')\r\n")

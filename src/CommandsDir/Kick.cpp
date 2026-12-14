@@ -21,28 +21,21 @@ void Commands::Kick(Client &client, const std::string &channelName, const std::s
 		{
 			ft_send(client.getFd(), ERR_CHANOPRIVSNEEDED(client, channel));
 			return ;
-		 }
-		for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
-		{
-			std::cout << "coucou 2" << std::endl;
-			ft_send(it->second.getFd(), KICKMESSAGE(client, kicked, channel, reason));
 		}
-		for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
-		{
-			std::cout << "coucou" << std::endl;
-			ft_send(it->second.getFd(), KICKMESSAGE(client, kicked, channel, reason));
-		}
+		channel.sendAll(KICKMESSAGE(client, kicked, channel, reason));
 		if (channel.isOperator(kicked))
 			channel.removeOperator(kicked.getFd());
 		else
 			channel.removeMember(kicked.getFd());
+		if (channel.getConnexions() == 0)
+		{
+			NETWORK->removeChannel(channel);
+			delete &channel;
+		}
 	}
-	catch (const NetworkData::ChannelNotFound& e)
-	{
-		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName));
-	}
-	catch (const NetworkData::ClientNotFound& e)
-	{
-		ft_send(client.getFd(), ERR_NOSUCHNICK(client, nickname));
-	}
+	catch (const NetworkData::ChannelNotFound& e) {
+		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName)); }
+	catch (const NetworkData::ClientNotFound& e) {
+		ft_send(client.getFd(), ERR_NOSUCHNICK(client, nickname)); }
+
 }

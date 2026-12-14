@@ -63,6 +63,9 @@ class NetworkData
 		void setPassword(const std::string password);
 		void setListenfd(const int listen_fd);
 		void setEpollfd(const int epfd);
+
+		void removeChannel(Channel& channel);
+		void removeClient(Client& client);
 };
 
 //Init server functions

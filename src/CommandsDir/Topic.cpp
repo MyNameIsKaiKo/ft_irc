@@ -23,14 +23,8 @@ void Commands::Topic(Client &client, const std::string& channelName, std::string
 			return ;
 		}
 		channel.setTopic(topic);
-		for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
-			ft_send(it->second.getFd(), RPL_TOPIC(client, channel));
-		for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
-			ft_send(it->second.getFd(), RPL_TOPIC(client, channel));
-
+		channel.sendAll(RPL_TOPIC(client, channel));
 	}
-	catch (const NetworkData::ChannelNotFound& e)
-	{
-		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName));
-	}
+	catch (const NetworkData::ChannelNotFound& e) {
+		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName)); }
 }
