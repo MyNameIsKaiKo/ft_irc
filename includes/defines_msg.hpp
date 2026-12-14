@@ -31,6 +31,8 @@
 #define PRIVMSG(client, target, message) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PRIVMSG " + target + " :" + message + "\r\n")
 #define RPL_CHANNELMODEIS(client) std::string(":" + SERVNAME + " 324 " + client.getNickname() + \
 	" On all channels, the currently available modes are 'i''t' 'k' 'o' and 'l'. The possible arguments are '-' to remove and '+' to set. Ask the bot for more information\r\n")
+#define	CHANGEMODE(client, mode, channel) std::string(":" + client.getNickname() + " sets mode " + mode + "on" + channel + "\r\n")
+#define CHANGEMDP(client, newmdp) std::string(":" + client.getNickname() + " sets channel keyword to " + newmdp + "\r\n")
 
 //messages sent after joining a channel
 #define JOINMSG(client, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " JOIN " + channel.getName() + "\r\n")

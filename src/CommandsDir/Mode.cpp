@@ -3,28 +3,19 @@
 
 static void	inviteOnly(std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
 {
-	if (!arg.empty())
-	{
-		std::cout << "l'arg doit etre empty" << std::endl;
-		return;
-	}
 	if ((!it->second.getInviteStatus() && mode[0] == '-')
 		||(it->second.getInviteStatus() && mode[0] == '+'))
 		return;
 	it->second.changeInviteStatus();
+	//send all peopel in ths channel
 }
 
 static void	restricTopic(std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
 {
-	if (!arg.empty())
-	{
-		std::cout << "l'arg doit etre empty" << std::endl;
-		return;
-	}
 	if ((!it->second.getTopicStatus() && mode[0] == '-')
 		||(it->second.getTopicStatus() && mode[0] == '+'))
 		return;
-	it->second.changeTopicStatus();
+	it->second.changeTopicStatus(); //send all peopel in ths channel
 }
 
 static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
@@ -35,10 +26,10 @@ static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator
 		return;
 	}
 	if ((!it->second.getPasswordStatus() && mode[0] == '-'))
-		return; // ERR_INVALIDKEY (525) ?
+		return;
 	if ((it->second.getPasswordStatus() && mode[0] == '+'))
 	{
-		std::cout << "change mdp" << std::endl; //ça peut etre cool de l'envoyer aux gens sur le serv
+		ft_send(client.getFd(), CHANGEMDP(client, arg)); //send all people in this channel
 		it->second.setPassword(arg);
 		return;
 	}
@@ -46,7 +37,7 @@ static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator
 	it->second.changePasswordStatus();
 	it->second.setPassword(arg);
 	std::cout << "state Password after:" << it->second.getPasswordStatus() << std::endl;
-	std::cout << "new Password:" << it->second.getPassword() << std::endl;
+	ft_send(client.getFd(), CHANGEMDP(client, arg)); //send all people in this channel
 }
 
 static bool	isOperator(const std::string search, std::map<std::string, Channel&>::iterator channel)
@@ -73,11 +64,11 @@ static std::map<int, Client&>::iterator	whichClient(const std::string search, st
 	return it;
 }
 
-static void	opPrivilege(std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
 {
 	if (arg.empty())
 	{
-		std::cout << "warning l'arg est empty" << std::endl;
+		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "nickname of new operator"));
 		return;
 	}
 	if (isOperator(arg, it))
@@ -149,7 +140,7 @@ void	Commands::Mode(Client &client, const std::string channelName, const std::st
 			channelKey(client, it, mode, arg);
 			break;
 		case 3:
-			opPrivilege(it, mode, arg);
+			opPrivilege(client, it, mode, arg);
 			break;
 		case 4:
 		{
