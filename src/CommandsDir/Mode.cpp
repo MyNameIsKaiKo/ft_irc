@@ -7,7 +7,7 @@ static void	inviteOnly(Client& client, std::map<std::string, Channel&>::iterator
 		||(it->second.getInviteStatus() && mode[0] == '+'))
 		return;
 	it->second.changeInviteStatus();
-	it->second.sendAll(CHANGEMODE(client, mode, it->second.getName()));
+	it->second.sendAll(CHANGEMODE(client, it->second.getName(), mode));
 }
 
 static void	restricTopic(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode)
@@ -16,7 +16,7 @@ static void	restricTopic(Client& client, std::map<std::string, Channel&>::iterat
 		||(it->second.getTopicStatus() && mode[0] == '+'))
 		return;
 	it->second.changeTopicStatus();
-	it->second.sendAll(CHANGEMODE(client, mode, it->second.getName()));
+	it->second.sendAll(CHANGEMODE(client, it->second.getName(), mode));
 }
 
 static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
@@ -32,16 +32,16 @@ static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator
 	{
 		if (mode[0] == '-')
 		{
-			it->second.sendAll(CHANGEMODE(client, mode, it->second.getName()));
+			it->second.sendAll(CHANGEMODE(client, it->second.getName(), mode));
 			return;
 		}
-		it->second.sendAll(CHANGEMDP(client, arg));
+		it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
 		it->second.setPassword(arg);
 		return;
 	}
 	it->second.changePasswordStatus();
 	it->second.setPassword(arg);
-	it->second.sendAll(CHANGEMDP(client, arg));
+	it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
 }
 
 static bool	isOperator(const std::string search, std::map<std::string, Channel&>::iterator channel)
@@ -82,12 +82,12 @@ static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterato
 		if (it->second.getMembers().size() == 0)
 			ft_send(client.getFd(), LASTOPERATOR);
 		else
-			it->second.sendAll(SUPPOPERATOR(client, arg));
+			it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
 	}
 	else if (!isOperator(arg, it) && mode[0] == '+')
 	{
 		it->second.addOperator(itclient->second);
-		it->second.sendAll(ADDOPERATOR(client, arg));
+		it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
 	}
 }
 

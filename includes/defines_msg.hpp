@@ -33,11 +33,9 @@
 #define ERR_UNKNOWNMODE(client, modechar) std::string(client.getNickname() + " " + modechar + " : is unknown mode char to me ('-' or '+')\r\n")
 #define RPL_CHANNELMODEIS(client) std::string(":" + SERVNAME + " 324 " + client.getNickname() + \
 	" On all channels, the currently available modes are 'i' 't' 'k' 'o' and 'l'. The possible arguments are '-' to remove and '+' to set. Ask the bot for more information\r\n")
-#define	CHANGEMODE(client, mode, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel + " " + mode + "\r\n")
-#define CHANGEMDP(client, newmdp) std::string(":" + client.getNickname() + " sets channel keyword to " + newmdp + "\r\n")
+#define	CHANGEMODE(client, channel, mode) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel + " " + mode + "\r\n")
+#define CHANGEMODEARG(client, channel, mode, arg) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel + " " + mode + " " + arg + "\r\n")
 #define LASTOPERATOR std::string(":WARNING :There will no longer be any operators on this channel, the rules currently in place will remain as they are\r\n")
-#define ADDOPERATOR(client, newOperator) std::string(":" + client.getNickname() + " gives channel operator status to " + newOperator + "\r\n")
-#define SUPPOPERATOR(client, newOperator) std::string(":" + client.getNickname() + " removes channel operator status from " + newOperator + "\r\n")
 
 //messages sent after joining a channel
 #define JOINMSG(client, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " JOIN " + channel.getName() + "\r\n")
