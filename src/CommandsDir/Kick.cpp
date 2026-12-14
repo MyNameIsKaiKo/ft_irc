@@ -23,9 +23,15 @@ void Commands::Kick(Client &client, const std::string &channelName, const std::s
 			return ;
 		 }
 		for (std::map<int, Client&>::iterator it = channel.getOperators().begin(); it != channel.getOperators().end(); it++)
+		{
+			std::cout << "coucou 2" << std::endl;
 			ft_send(it->second.getFd(), KICKMESSAGE(client, kicked, channel, reason));
+		}
 		for (std::map<int, Client&>::iterator it = channel.getMembers().begin(); it != channel.getMembers().end(); it++)
+		{
+			std::cout << "coucou" << std::endl;
 			ft_send(it->second.getFd(), KICKMESSAGE(client, kicked, channel, reason));
+		}
 		if (channel.isOperator(kicked))
 			channel.removeOperator(kicked.getFd());
 		else
