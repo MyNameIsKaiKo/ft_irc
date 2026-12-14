@@ -12,3 +12,6 @@ valgrind
 robot:
 	- liste de commande
 	- lui faire faire autre chose
+
+Mode:
+Liste d'exceptions d'invitation"+I" : Les listes d'exceptions d'invitation sont renvoyées avec zéro ou plusieursnombres, suivis d'unnombre.RPL_INVITELIST (336)RPL_ENDOFINVITELIST (337)

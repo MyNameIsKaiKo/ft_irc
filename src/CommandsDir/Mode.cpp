@@ -1,105 +1,98 @@
 #include "Commands.hpp"
 #include "NetworkData.hpp"
 
-
-//possible de rassembler avec une string empty
-// static void	excecuteMode(std::map<std::string, Channel&>::iterator it, const std::string mode)
-// {
-// 	char	cmd[NB_MODE] = {'i', 't'};
-// 	int		i = 0;
-// 	for (; i < NB_MODE && mode[1] != cmd[i]; i++)
-// 		;
-// 	switch (i) {
-// 		case 0:
-// 		{
-// 			if ((!it->second.getInviteStatus() && mode[0] == '-')
-// 				||(it->second.getInviteStatus() && mode[0] == '+'))
-// 				break;
-// 			std::cout << "state Invite before: " << it->second.getInviteStatus() << std::endl;
-// 			it->second.changeInviteStatus();
-// 			std::cout << "state Invite after:" << it->second.getInviteStatus() << std::endl;
-// 			break;
-// 		}
-// 		case 1:
-// 		{
-// 			if ((!it->second.getTopicStatus() && mode[0] == '-')
-// 				||(it->second.getTopicStatus() && mode[0] == '+'))
-// 				break;
-// 			std::cout << "state Topic before: " << it->second.getTopicStatus() << std::endl;
-// 			it->second.changeTopicStatus();
-// 			std::cout << "state Topic after:" << it->second.getTopicStatus() << std::endl;
-// 			break;
-// 		}
-// 		default :
-// 			std::cout << "j'ai pas trouvé le mode, il faut un msg d'erreur" << std::endl;
-// 	}
-// }
-
-// void	Commands::Mode(const std::string channelName, const std::string mode) {
-// 	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().begin();
-// 	for (; it != NETWORK->getChannels().end(); it++)
-// 	{
-// 		if (it->first == channelName)
-// 			break;
-// 	}
-// 	if (it->first != channelName)
-// 	{
-// 		std::cout << "not found channel" << std::endl;
-// 		return;
-// 	}
-// 	if (mode[0] != '-' && mode[0] != '+')
-// 	{
-// 		std::cout << "pas le bon arg devant le mode, il faut un msg d'erreur" << std::endl;
-// 		return;
-// 	}
-// 	excecuteMode(it, mode);
-// }
-
-//parse arg
-static void	excecuteMode(std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+static void	inviteOnly(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode)
 {
-	char	cmd[NB_MODE_ARG] = {'k', 'o', 'l'};
-	int		i = 0;
-	for (; i < NB_MODE_ARG && mode[1] != cmd[i]; i++)
-		;
-	switch (i) {
-		case 0:
+	if ((!it->second.getInviteStatus() && mode[0] == '-')
+		||(it->second.getInviteStatus() && mode[0] == '+'))
+		return;
+	it->second.changeInviteStatus();
+	it->second.sendAll(CHANGEMODE(client, it->second.getName(), mode));
+}
+
+static void	restricTopic(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode)
+{
+	if ((!it->second.getTopicStatus() && mode[0] == '-')
+		||(it->second.getTopicStatus() && mode[0] == '+'))
+		return;
+	it->second.changeTopicStatus();
+	it->second.sendAll(CHANGEMODE(client, it->second.getName(), mode));
+}
+
+static void	channelKey(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+{
+	if (arg.empty())
+	{
+		ft_send(client.getFd(), ERR_INVALIDKEY(client));
+		return;
+	}
+	if (!it->second.getPasswordStatus() && mode[0] == '-')
+		return;
+	if (it->second.getPasswordStatus())
+	{
+		if (mode[0] == '-')
 		{
-			if ((!it->second.getPasswordStatus() && mode[0] == '-'))
-				break;
-			if ((it->second.getPasswordStatus() && mode[0] == '+'))
-			{
-				std::cout << "change mdp" << std::endl;
-				it->second.setPassword(arg);
-				break;
-			}
-			std::cout << "state Password before: " << it->second.getPasswordStatus() << std::endl;
-			it->second.changePasswordStatus();
-			it->second.setPassword(arg);
-			std::cout << "state Password after:" << it->second.getPasswordStatus() << std::endl;
-			std::cout << "Password:" << it->second.getPassword() << std::endl;
-			break;
+			it->second.sendAll(CHANGEMODE(client, it->second.getName(), mode));
+			return;
 		}
-		case 1:
-		{
-			std::cout << "mode:" << mode << std::endl;
-			//add in op list
+		it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
+		it->second.setPassword(arg);
+		return;
+	}
+	it->second.changePasswordStatus();
+	it->second.setPassword(arg);
+	it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
+}
+
+static bool	isOperator(const std::string search, std::map<std::string, Channel&>::iterator channel)
+{
+	std::map<int, Client&>::iterator it = channel->second.getOperators().begin();
+	for (; it != channel->second.getOperators().end(); it++)
+	{
+		if (search == it->second.getNickname())
 			break;
-		}
-		case 2:
-		{
-			std::cout << "mode:" << mode << std::endl;
-			//add limit nb people in channel /!\ ne peux pas etre inf au nb d'user deja dedans
-			//rename size -> limit
-			//connextion nb actuel
+	}
+	if (search != it->second.getNickname())
+		return false;
+	return true;
+}
+
+static std::map<int, Client&>::iterator	whichClient(const std::string search, std::map<int, Client&>::iterator start, std::map<int, Client&>::iterator end)
+{
+	std::map<int, Client&>::iterator it = start;
+	for (; it != end; it++)
+	{
+		if (search == it->second.getNickname())
 			break;
-		}
-		default :
-			std::cout << "j'ai pas trouvé le mode, il faut un msg d'erreur" << std::endl;
+	}
+	return it;
+}
+
+static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+{
+	if (arg.empty())
+	{
+		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "nickname of new operator"));
+		return;
+	}
+	std::map<int, Client&>::iterator itclient = whichClient(arg, it->second.getOperators().begin(), it->second.getOperators().end());
+	if (isOperator(arg, it) && mode[0] == '-')
+	{
+		it->second.removeOperator(itclient->first);
+		if (it->second.getMembers().size() == 0)
+			ft_send(client.getFd(), LASTOPERATOR);
+		else
+			it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
+	}
+	else if (!isOperator(arg, it) && mode[0] == '+')
+	{
+		it->second.addOperator(itclient->second);
+		it->second.sendAll(CHANGEMODEARG(client, it->second.getName(), mode, arg));
 	}
 }
 
-void	Commands::Mode(const std::string channelName, const std::string mode, const std::string arg) {
+/* @todo parse arg */
+void	Commands::Mode(Client &client, const std::string channelName, const std::string mode, const std::string arg) {
 	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().begin();
 	for (; it != NETWORK->getChannels().end(); it++)
 	{
@@ -108,13 +101,46 @@ void	Commands::Mode(const std::string channelName, const std::string mode, const
 	}
 	if (it->first != channelName)
 	{
-		std::cout << "not found channel" << std::endl;
+		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName));
+		return;
+	}
+	if (!isOperator(client.getNickname(), it))
+	{
+		ft_send(client.getFd(), ERR_CHANOPRIVSNEEDED(client, it->second));
 		return;
 	}
 	if (mode[0] != '-' && mode[0] != '+')
 	{
-		std::cout << "pas le bon arg devant le mode, il faut un msg d'erreur" << std::endl;
+		ft_send(client.getFd(), ERR_UNKNOWNMODE(client, mode[0]));
 		return;
 	}
-	excecuteMode(it, mode, arg);
+	char	cmd[NB_MODE] = {'i', 't', 'k', 'o', 'l'};
+	int		i = 0;
+
+	for (; i < NB_MODE && mode[1] != cmd[i]; i++)
+		;
+	switch (i) {
+		case 0:
+			inviteOnly(client, it, mode);
+			break;
+		case 1:
+			restricTopic(client, it, mode);
+			break;
+		case 2:
+			channelKey(client, it, mode, arg);
+			break;
+		case 3:
+			opPrivilege(client, it, mode, arg);
+			break;
+		case 4:
+		{
+			std::cout << "mode:" << mode << std::endl;
+			//add limit nb people in channel /!\ ne peux pas etre inf au nb d'user deja dedans
+			//rename size -> limit
+			//connextion nb actuel
+			break;
+		}
+		default :
+			ft_send(client.getFd(), ERR_UMODEUNKNOWNFLAG(client));
+	}
 }
