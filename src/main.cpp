@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ldepenne <ldepenne@student.42angouleme.    +#+  +:+       +#+        */
+/*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/12/09 18:11:57 by ldepenne         ###   ########.fr       */
+/*   Updated: 2026/12/14 11:45:49 by nredouan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,15 @@
 #include <string>
 #include <cstdlib>
 #include <utility>
+#include <signal.h>
 #include "../includes/Header.hpp"
+
+static void sig_handler(int signal)
+{
+	(void)signal;
+	NETWORK->destroyInstance();
+	exit(1);
+}
 
 int	serv_loop(int port, std::string password)
 {
@@ -104,7 +112,6 @@ int	serv_loop(int port, std::string password)
 
 int	main(int ac, char **av)
 {
-	std::string test_buffer = "NICK jb\r\nUSER jb -1 * :Jean-Baptiste Leray\r\n";
 	int port;
 	std::string password;
 
@@ -122,6 +129,7 @@ int	main(int ac, char **av)
 		return (1);
 	}
 	password = av[2];//verif password is ok
+	signal(SIGINT, sig_handler);
 	if (serv_loop(port, password))
 		return (1);
 	return (0);
