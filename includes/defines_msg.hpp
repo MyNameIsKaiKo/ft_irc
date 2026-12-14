@@ -19,7 +19,7 @@
 #define ERR_NEEDMOREPARAMS(client, command) std::string(":" + SERVNAME + " 461 " + client.getNickname() + " " + command + " :Not enough parameters\r\n")
 #define ERR_NOTEXTTOSEND(client) std::string(":" + SERVNAME + " 412 " + client.getNickname() + ":No text to send\r\n")
 #define ERR_UMODEUNKNOWNFLAG(client) std::string(client.getNickname() + " :" + SERVNAME + " 501 Unknown MODE flag\r\n")
-#define ERR_INVALIDKEY(client) std::string(client.getNickname() +  ": Key is not well-formed\r\n")
+#define ERR_INVALIDMODEPARAM(client, channel, mode, arg, reason) std::string(":" + SERVNAME + " 696 " + client.getNickname() + " " + channel.getName() + " " + mode + " " + arg + " :" + reason + "\r\n")
 
 //other messages
 #define SETNICKNAME(client, lastNickname) std::string(":" + lastNickname + "!" + client.getUsername() + "@" + SERVNAME + " NICK " + client.getNickname() + "\r\n")
@@ -34,8 +34,8 @@
 #define ERR_UNKNOWNMODE(client, modechar) std::string(client.getNickname() + " " + modechar + " : is unknown mode char to me ('-' or '+')\r\n")
 #define RPL_CHANNELMODEIS(client) std::string(":" + SERVNAME + " 324 " + client.getNickname() + \
 	" On all channels, the currently available modes are 'i' 't' 'k' 'o' and 'l'. The possible arguments are '-' to remove and '+' to set. Ask the bot for more information\r\n")
-#define	CHANGEMODE(client, channel, mode) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel + " " + mode + "\r\n")
-#define CHANGEMODEARG(client, channel, mode, arg) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel + " " + mode + " " + arg + "\r\n")
+#define	CHANGEMODE(client, channel, mode) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + "\r\n")
+#define CHANGEMODEARG(client, channel, mode, arg) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + " " + arg + "\r\n")
 #define LASTOPERATOR(client) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE [WARNING] there will no longer be any operators on this channel\r\n")
 
 //messages sent after joining a channel

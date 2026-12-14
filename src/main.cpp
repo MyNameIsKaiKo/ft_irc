@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
+/*   By: ldepenne <ldepenne@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/12/14 13:52:50 by nredouan         ###   ########.fr       */
+/*   Updated: 2026/12/14 19:12:33 by ldepenne         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,6 +77,7 @@ int	serv_loop(int port, std::string password)
 					{
 						Client	*client = new Client(client_fd);
 						NETWORK->getClients().insert(std::make_pair<int, Client&>(client_fd, *client));
+						ft_send(client->getFd(), RPL_CHANNELMODEIS((*client)));
 					}
 				}
 			}
