@@ -21,7 +21,7 @@ static void	restricTopic(Client& client, Channel& channel, const std::string mod
 
 static void	channelKey(Client& client, Channel& channel, const std::string mode, std::string arg)
 {
-	if (arg.empty())
+	if (mode[0] == '+' && arg.empty())
 	{
 		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "MODE"));
 		return;
@@ -44,19 +44,6 @@ static void	channelKey(Client& client, Channel& channel, const std::string mode,
 	channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
 }
 
-static bool	isOperator(const std::string search, std::map<std::string, Channel&>::iterator itchannel)
-{
-	std::map<int, Client&>::iterator it = itchannel->second.getOperators().begin();
-	for (; it != itchannel->second.getOperators().end(); it++)
-	{
-		if (search == it->second.getNickname())
-			break;
-	}
-	if (search != it->second.getNickname())
-		return false;
-	return true;
-}
-
 static std::map<int, Client&>::iterator	whichClient(const std::string search, std::map<int, Client&>::iterator start, std::map<int, Client&>::iterator end)
 {
 	std::map<int, Client&>::iterator it = start;
@@ -77,7 +64,8 @@ static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterato
 	}
 	Channel& channel = it->second;
 	std::map<int, Client&>::iterator itclient = whichClient(arg, channel.getOperators().begin(), channel.getOperators().end());
-	if (isOperator(arg, it) && mode[0] == '-')
+
+	if (channel.isOperator(NETWORK->getClient(arg)) && mode[0] == '-')
 	{
 		if (channel.getOperators().size() == 1)
 			ft_send(client.getFd(), LASTOPERATOR(client));
@@ -85,7 +73,7 @@ static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterato
 		channel.removeOperator(itclient->first);
 		channel.addMember(itclient->second);
 	}
-	else if (!isOperator(arg, it) && mode[0] == '+')
+	else if (!channel.isOperator(NETWORK->getClient(arg)) && mode[0] == '+')
 	{
 		channel.addOperator(itclient->second);
 		channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
@@ -94,16 +82,16 @@ static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterato
 
 static void	limitMembers(Client& client, Channel& channel, const std::string mode, std::string arg)
 {
-	if (arg.empty())
-	{
-		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "MODE"));
-		return;
-	}
 	if (mode[0] == '-')
 	{
 		if (channel.getSize() != INT_MAX)
 			channel.sendAll(CHANGEMODE(client, channel, mode));
 		channel.setSize(INT_MAX);
+		return;
+	}
+	if (arg.empty())
+	{
+		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "MODE"));
 		return;
 	}
 	for (int i = 0; arg[i]; i++)
@@ -121,7 +109,8 @@ static void	limitMembers(Client& client, Channel& channel, const std::string mod
 	channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
 }
 
-/* @todo parse arg */
+/* @todo parse arg
+	@todo +o not working, -o work but invalid read*/
 void	Commands::Mode(Client &client, const std::string channelName, const std::string mode, const std::string arg) {
 	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().begin();
 	for (; it != NETWORK->getChannels().end(); it++)
@@ -134,7 +123,7 @@ void	Commands::Mode(Client &client, const std::string channelName, const std::st
 		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName));
 		return;
 	}
-	if (!isOperator(client.getNickname(), it))
+	if (!it->second.isOperator(NETWORK->getClient(arg)))
 	{
 		ft_send(client.getFd(), ERR_CHANOPRIVSNEEDED(client, it->second));
 		return;
