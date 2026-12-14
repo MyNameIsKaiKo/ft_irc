@@ -105,6 +105,14 @@ void Channel::changeInviteStatus() { _inviteStatus = !_inviteStatus; }
 void Channel::changeTopicStatus() { _topicStatus = !_topicStatus; }
 void Channel::changePasswordStatus() { _passwordStatus = !_passwordStatus; }
 
+void Channel::sendAll(const std::string msg) {
+	for (std::map<int, Client&>::iterator it = getOperators().begin(); it != getOperators().end(); it++)
+		ft_send(it->second.getFd(), msg);
+	for (std::map<int, Client&>::iterator it = getMembers().begin(); it != getMembers().end(); it++)
+		ft_send(it->second.getFd(), msg);
+}
+
+
 //for debug, remove later
 void	Channel::printop(void) {
 	std::cout << "members size: [" << _members.size() << "]" << std::endl;

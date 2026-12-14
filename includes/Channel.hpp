@@ -61,6 +61,7 @@ class Channel
 		void addInvite(Client* invited);//add a client to the invite list
 		void removeInvite(const Client* invited);//remove a client from the invite list (when this client join the channel)
 
+		void sendAll(const std::string msg);
 		void printop(void);//for debug, remove later
 };
 
