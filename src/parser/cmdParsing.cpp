@@ -71,4 +71,16 @@ void	dispatchCommand(Message& msg, Client& client)
 			Commands::Privmsg(client, params[0], params[1]);
 
 	}
+	else if (cmd == "MODE")
+	{
+		if (params.size() == 2)
+		{
+			std::string empt;
+			Commands::Mode(params[0], params[1], empt);
+		}
+		else if (params.size() == 3)
+			Commands::Mode(params[0], params[1], params[2]);
+		else
+			std::cout << "send an error" << std::endl;
+	}
 }

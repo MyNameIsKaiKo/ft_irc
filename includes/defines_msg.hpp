@@ -20,9 +20,9 @@
 #define ERR_NOTEXTTOSEND(client) std::string(":" + SERVNAME + " 412 " + client.getNickname() + ":No text to send\r\n")
 
 //other messages
-#define SETNICKNAME(client, lastNickname) std::string(":" + SERVNAME + " " + lastNickname + " changed his nickname to " + client.getNickname() + "\r\n")
-#define WELCOME std::string(":" + SERVNAME + " :Welcome in this server\r\n")
-#define DEFAULTREALUSERNAME std::string(":Your username and realname have been set by default to your nickname\r\n")
+#define SETNICKNAME(client, lastNickname) std::string(":" + lastNickname + "!" + client.getUsername() + "@" + SERVNAME + " NICK " + client.getNickname() + "\r\n")
+#define RPL_WELCOME std::string("client :Welcome to the " + SERVNAME + "Network, " + client.getNickname() + "[!" + client.getUsername() + "@" + SERVNAME + "]\r\n")
+#define DEFAULTREALUSERNAME std::string("client :Your username and realname have been set by default to your nickname\r\n")
 #define SETREALUSERNAME(client) std::string(":" + SERVNAME + " your username is " + client.getUsername() + " your realname is " + client.getRealname() + "\r\n")
 #define KICKMESSAGE(client, kicked, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " KICK " + channel.getName() + " " + kicked.getNickname() + " :" + reason + "\r\n")
 #define PRIVMSG(client, target, message) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PRIVMSG " + target + " :" + message + "\r\n")

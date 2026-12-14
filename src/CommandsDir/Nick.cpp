@@ -64,6 +64,6 @@ void	Commands::Nick(Client& client, const std::string nickname) {
 	if (!client.getIsConnected())
 	{
 		client.setIsConnected(true);
-		ft_send(client.getFd(), WELCOME);
+		ft_send(client.getFd(), RPL_WELCOME);
 	}
 }
