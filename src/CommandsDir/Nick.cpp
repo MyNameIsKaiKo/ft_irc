@@ -45,10 +45,12 @@ void	Commands::Nick(Client& client, const std::string nickname) {
 	std::string	lastNickname = client.getNickname();
 	client.setNickname(nickname);
 
-	std::map<int, Client&>::iterator	it = NETWORK->getClients().begin();
-	for (; it != NETWORK->getClients().end(); it++)
+	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().begin();
+	for(; it != NETWORK->getChannels().end(); it++)
 	{
-		ft_send(it->first, SETNICKNAME(client, lastNickname)); /* @warning I send everyone but only people in the same channel should receive it*/
+		if (!it->second.isOnChannel(client))
+			continue;
+		it->second.sendAll(SETNICKNAME(client, lastNickname));
 	}
 	if (client.getUsername().empty())
 	{
