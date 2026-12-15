@@ -85,4 +85,11 @@ void	dispatchCommand(Message& msg, Client& client)
 		else
 			Commands::Part(client, params[0], params[1]);
 	}
+	else if (cmd == "QUIT")
+	{
+		if (params.empty())
+			Commands::Quit(client, empt);
+		else
+			Commands::Quit(client, params[0]);
+	}
 }

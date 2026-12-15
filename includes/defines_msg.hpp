@@ -47,3 +47,5 @@
 #define RPL_INVITING(client, invited, channel) std::string(":" + SERVNAME + " 341 " + client.getNickname() + " " + invited.getNickname() + " " + channel.getName() + "\r\n")
 #define RPL_INVITELIST(client, channel) std::string(":" + SERVNAME + " 336 " + client.getNickname() + " " + channel.getName() + "\r\n")
 #define RPL_ENDOFINVITELIST(client) std::string(":" + SERVNAME + " 337 " + client.getNickname() + " :End of /NAMES list\r\n")
+
+#define QUITMSG(client, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " QUIT " + reason + "\r\n")
