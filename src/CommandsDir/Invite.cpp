@@ -24,6 +24,11 @@ void Commands::Invite(Client &client, const std::string channelName, const std::
 				ft_send(client.getFd(), ERR_NOTONCHANNEL(client, channel));
 				return ;
 			}
+			if (!channel.isOperator(client))
+			{
+				ft_send(client.getFd(), ERR_CHANOPRIVSNEEDED(client, channel));
+				return ;
+			}
 			if (channel.isOnChannel(invited))
 			{
 				ft_send(client.getFd(), ERR_USERONCHANNEL(client, invited, channel));

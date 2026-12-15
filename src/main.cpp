@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.cpp                                           :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/12/15 13:49:34 by nredouan         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include <iostream>
 #include <string>
 #include <cstdlib>
@@ -21,7 +9,7 @@ static void sig_handler(int signal)
 {
 	(void)signal;
 	NETWORK->destroyInstance();
-	exit(1);
+	exit(0);
 }
 
 int	serv_loop(int port, std::string password)
