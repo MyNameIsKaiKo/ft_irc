@@ -36,7 +36,7 @@
 	" On all channels, the currently available modes are 'i' 't' 'k' 'o' and 'l'. The possible arguments are '-' to remove and '+' to set. Ask the bot for more information\r\n")
 #define	CHANGEMODE(client, channel, mode) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + "\r\n")
 #define CHANGEMODEARG(client, channel, mode, arg) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + " " + arg + "\r\n")
-#define LASTOPERATOR(client) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE [WARNING] there will no longer be any operators on this channel\r\n")
+#define LASTOPERATOR(client) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE [WARNING] you were the last operator on this channel, MODE command will not be available\r\n")
 
 //messages sent after joining a channel
 #define JOINMSG(client, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " JOIN " + channel.getName() + "\r\n")

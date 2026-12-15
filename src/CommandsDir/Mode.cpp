@@ -44,40 +44,39 @@ static void	channelKey(Client& client, Channel& channel, const std::string mode,
 	channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
 }
 
-static std::map<int, Client&>::iterator	whichClient(const std::string search, std::map<int, Client&>::iterator start, std::map<int, Client&>::iterator end)
-{
-	std::map<int, Client&>::iterator it = start;
-	for (; it != end; it++)
-	{
-		if (search == it->second.getNickname())
-			break;
-	}
-	return it;
-}
-
-static void	opPrivilege(Client& client, std::map<std::string, Channel&>::iterator it, const std::string mode, std::string arg)
+static void	opPrivilege(Client& client, Channel& channel, const std::string mode, std::string arg)
 {
 	if (arg.empty())
 	{
 		ft_send(client.getFd(), ERR_NEEDMOREPARAMS(client, "MODE"));
 		return;
 	}
-	Channel& channel = it->second;
-	std::map<int, Client&>::iterator itclient = whichClient(arg, channel.getOperators().begin(), channel.getOperators().end());
+	try 
+	{
+		Client& target = NETWORK->getClient(arg);
 
-	if (channel.isOperator(NETWORK->getClient(arg)) && mode[0] == '-')
-	{
-		if (channel.getOperators().size() == 1)
-			ft_send(client.getFd(), LASTOPERATOR(client));
-		channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
-		channel.removeOperator(itclient->first);
-		channel.addMember(itclient->second);
+		if (!channel.isOnChannel(target))
+		{
+			ft_send(client.getFd(), ERR_USERNOTINCHANNEL(client, channel));
+			return;
+		}
+		if (channel.isOperator(target) && mode[0] == '-')
+		{
+			if (channel.getOperators().size() == 1)
+				ft_send(client.getFd(), LASTOPERATOR(client));
+			channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
+			channel.removeOperator(target.getFd());
+			channel.addMember(target);
+		}
+		else if (!channel.isOperator(target) && mode[0] == '+')
+		{
+			channel.removeMember(target.getFd());
+			channel.addOperator(target);
+			channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
+		}
 	}
-	else if (!channel.isOperator(NETWORK->getClient(arg)) && mode[0] == '+')
-	{
-		channel.addOperator(itclient->second);
-		channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
-	}
+	catch(const NetworkData::ClientNotFound& e) {
+		ft_send(client.getFd(), ERR_NOSUCHNICK(client, arg)); }
 }
 
 static void	limitMembers(Client& client, Channel& channel, const std::string mode, std::string arg)
@@ -109,21 +108,19 @@ static void	limitMembers(Client& client, Channel& channel, const std::string mod
 	channel.sendAll(CHANGEMODEARG(client, channel, mode, arg));
 }
 
-/* @todo parse arg
-	@todo +o not working, -o work but invalid read*/
 void	Commands::Mode(Client &client, const std::string channelName, const std::string mode, const std::string arg) {
-	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().begin();
-	for (; it != NETWORK->getChannels().end(); it++)
-	{
-		if (it->first == channelName)
-			break;
-	}
-	if (it->first != channelName)
+	std::map<std::string, Channel&>::iterator it = NETWORK->getChannels().find(channelName);
+	if (it == NETWORK->getChannels().end())
 	{
 		ft_send(client.getFd(), ERR_NOSUCHCHANNEL(client, channelName));
 		return;
 	}
-	if (!it->second.isOperator(NETWORK->getClient(arg)))
+	if (!it->second.isOnChannel(client))
+	{
+		ft_send(client.getFd(), ERR_NOTONCHANNEL(client, it->second));
+		return;
+	}
+	if (!it->second.isOperator(client))
 	{
 		ft_send(client.getFd(), ERR_CHANOPRIVSNEEDED(client, it->second));
 		return;
@@ -149,7 +146,7 @@ void	Commands::Mode(Client &client, const std::string channelName, const std::st
 			channelKey(client, it->second, mode, arg);
 			break;
 		case 3:
-			opPrivilege(client, it, mode, arg);
+			opPrivilege(client, it->second, mode, arg);
 			break;
 		case 4:
 			limitMembers(client, it->second, mode, arg);
