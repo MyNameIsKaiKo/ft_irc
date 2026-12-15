@@ -20,26 +20,12 @@
 #define ERR_NOTEXTTOSEND(client) std::string(":" + SERVNAME + " 412 " + client.getNickname() + ":No text to send\r\n")
 #define ERR_UMODEUNKNOWNFLAG(client) std::string(client.getNickname() + " :" + SERVNAME + " 501 Unknown MODE flag\r\n")
 #define ERR_INVALIDMODEPARAM(client, channel, mode, arg, reason) std::string(":" + SERVNAME + " 696 " + client.getNickname() + " " + channel.getName() + " " + mode + " " + arg + " :" + reason + "\r\n")
-
-//other messages
-#define SETNICKNAME(client, lastNickname) std::string(":" + lastNickname + "!" + client.getUsername() + "@" + SERVNAME + " NICK " + client.getNickname() + "\r\n")
-#define RPL_WELCOME std::string("Welcome to the " + SERVNAME + "Network, " + client.getNickname() + "[!" + client.getUsername() + "@" + SERVNAME + "]\r\n")
-#define DEFAULTREALUSERNAME std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE Your username and realname have been set by default to your nickname\r\n")
-#define SETREALUSERNAME(client) std::string(":" + SERVNAME + " your username is " + client.getUsername() + " your realname is " + client.getRealname() + "\r\n")
-#define KICKMESSAGE(client, kicked, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " KICK " + channel.getName() + " " + kicked.getNickname() + " :" + reason + "\r\n")
-#define PRIVMSG(client, target, message) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PRIVMSG " + target + " :" + message + "\r\n")
-#define PARTMSG(client, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PART " + channel.getName() + " " + reason + "\r\n")
-
-//mode
 #define ERR_UNKNOWNMODE(client, modechar) std::string(client.getNickname() + " " + modechar + " : is unknown mode char to me ('-' or '+')\r\n")
+
+//RPL messages
 #define RPL_CHANNELMODEIS(client) std::string(":" + SERVNAME + " 324 " + client.getNickname() + \
 	" On all channels, the currently available modes are 'i' 't' 'k' 'o' and 'l'. The possible arguments are '-' to remove and '+' to set. Ask the bot for more information\r\n")
-#define	CHANGEMODE(client, channel, mode) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + "\r\n")
-#define CHANGEMODEARG(client, channel, mode, arg) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + " " + arg + "\r\n")
-#define LASTOPERATOR(client) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE [WARNING] you were the last operator on this channel, MODE command will not be available\r\n")
-
-//messages sent after joining a channel
-#define JOINMSG(client, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " JOIN " + channel.getName() + "\r\n")
+#define RPL_WELCOME std::string("Welcome to the " + SERVNAME + "Network, " + client.getNickname() + "[!" + client.getUsername() + "@" + SERVNAME + "]\r\n")
 #define RPL_TOPIC(client, channel) std::string(":" + SERVNAME + " 332 " + client.getNickname() + " " + channel.getName() + " :" + channel.getTopic() + "\r\n")
 #define RPL_NOTOPIC(client, channel) std::string(":" + SERVNAME + " 331 " + client.getNickname() + " " + channel.getName() + " :No topic is set\r\n")
 #define RPL_NAMREPLY(client, channel) std::string(":" + SERVNAME + " 353 " + client.getNickname() + " = " + channel.getName() + " :")
@@ -48,4 +34,15 @@
 #define RPL_INVITELIST(client, channel) std::string(":" + SERVNAME + " 336 " + client.getNickname() + " " + channel.getName() + "\r\n")
 #define RPL_ENDOFINVITELIST(client) std::string(":" + SERVNAME + " 337 " + client.getNickname() + " :End of /NAMES list\r\n")
 
+//other messages
+#define SETNICKNAME(client, lastNickname) std::string(":" + lastNickname + "!" + client.getUsername() + "@" + SERVNAME + " NICK " + client.getNickname() + "\r\n")
+#define DEFAULTREALUSERNAME std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE Your username and realname have been set by default to your nickname\r\n")
+#define SETREALUSERNAME(client) std::string(":" + SERVNAME + " your username is " + client.getUsername() + " your realname is " + client.getRealname() + "\r\n")
+#define KICKMESSAGE(client, kicked, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " KICK " + channel.getName() + " " + kicked.getNickname() + " :" + reason + "\r\n")
+#define PRIVMSG(client, target, message) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PRIVMSG " + target + " :" + message + "\r\n")
+#define PARTMSG(client, channel, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " PART " + channel.getName() + " " + reason + "\r\n")
+#define JOINMSG(client, channel) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " JOIN " + channel.getName() + "\r\n")
 #define QUITMSG(client, reason) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " QUIT " + reason + "\r\n")
+#define	CHANGEMODE(client, channel, mode) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + "\r\n")
+#define CHANGEMODEARG(client, channel, mode, arg) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " MODE " + channel.getName() + " " + mode + " " + arg + "\r\n")
+#define LASTOPERATOR(client) std::string(":" + client.getNickname() + "!" + client.getUsername() + "@" + SERVNAME + " NOTICE [WARNING] you were the last operator on this channel, MODE command will not be available\r\n")
