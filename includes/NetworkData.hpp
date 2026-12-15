@@ -56,6 +56,7 @@ class NetworkData
 		std::map<std::string, Channel&>& getChannels();
 		Channel& getChannel(const std::string channel) const;
 		Client& getClient(const std::string nickname) const;
+		Client& getClient(const int fd) const;
 
 		void addClient(Client& client);
 		void addChannel(Channel& channel);

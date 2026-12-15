@@ -70,6 +70,13 @@ Client& NetworkData::getClient(const std::string nickname) const {
 	throw NetworkData::ClientNotFound();
 }
 
+Client& NetworkData::getClient(const int fd) const {
+	std::map<int, Client&>::iterator it = NETWORK->getClients().find(fd);
+	if (it == NETWORK->getClients().end())
+		throw NetworkData::ClientNotFound();
+	return it->second;
+}
+
 void NetworkData::setPort(const int port) { _port = port; }
 void NetworkData::setPassword(const std::string password) { _password = password; }
 void NetworkData::setListenfd(const int listen_fd) { _listen_fd = listen_fd; }

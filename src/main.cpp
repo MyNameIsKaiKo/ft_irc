@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ldepenne <ldepenne@student.42angouleme.    +#+  +:+       +#+        */
+/*   By: nredouan <nredouan@student.42angouleme.    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 13:40:05 by jleray            #+#    #+#             */
-/*   Updated: 2026/12/14 19:12:33 by ldepenne         ###   ########.fr       */
+/*   Updated: 2026/12/15 13:49:34 by nredouan         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,8 +83,8 @@ int	serv_loop(int port, std::string password)
 			}
 			else if (evs & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
 				// Déconnexion ou erreur
+				Commands::Quit(NETWORK->getClient(fd), "Connection lost");
 				epoll_ctl(NETWORK->getEpollfd(), EPOLL_CTL_DEL, fd, NULL);
-				close(fd);
 			}
 			else if (evs & EPOLLIN) {
 				char buf[1024];

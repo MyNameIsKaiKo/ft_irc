@@ -16,5 +16,6 @@ void Commands::Quit(Client& client, const std::string reason) {
 			it->second.removeMember(client.getFd());
 	}
 	NETWORK->removeClient(client);
+	close(client.getFd());
 	delete &client;
 }
