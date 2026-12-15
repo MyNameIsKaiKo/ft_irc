@@ -4,14 +4,10 @@
 // Should we include the remaining err_codes? https://modern.ircdocs.horse/#pass-message and possiblity to cange serv Passwrd
 void	Commands::Pass(Client& client, const std::string passwrd) {
 	if (client.getIsConnected())
-	{
-		//msg deja enregistree
 		return;
-	}
 	if (NETWORK->getPassword() == passwrd)
 	{
 		client.setStatePasswrd(true);
-		// ft_send(client.getFd(), WELCOME); //todo msg goodpsswrd
 		return;
 	}
 	client.setStatePasswrd(false);
